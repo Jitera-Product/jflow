@@ -159,6 +159,14 @@ describe('access', () => {
     expect(await (await get('/api/me')).json()).toEqual({ email: MIKA, engineer: true, teams: ['ENG', 'CORE'], github: null });
     expect(await (await get('/api/me', EVE)).json()).toEqual({ email: EVE, engineer: false, teams: ['ENG', 'CORE'], github: null });
   });
+  it('/api/sign-in sends you back to a page on this site after Access lets you in', async () => {
+    const to = async (q: string) => (await get(`/api/sign-in${q}`, null)).headers.get('location');
+    expect(await to('?to=%2Fwaiting%3Fx%3D1')).toBe('/waiting?x=1');
+    expect(await to('?to=%2F%2Fevil.com')).toBe('/');
+    expect(await to('?to=%2F%5Cevil.com')).toBe('/');
+    expect(await to('?to=https%3A%2F%2Fevil.com')).toBe('/');
+    expect(await to('')).toBe('/');
+  });
   it('board routes are GET only', async () => {
     const r = await fetch(base + '/api/board', { method: 'POST', headers: { 'cf-access-jwt-assertion': await sign(MIKA), origin: ORIGIN } });
     expect(r.status).toBe(404);

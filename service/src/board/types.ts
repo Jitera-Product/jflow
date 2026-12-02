@@ -14,7 +14,7 @@ export type Card = {
   name: string; url: string; team: string;
   owner: { name: string; email: string } | null;
   stage: StageName; days: number; since: string; waitsFor: Waiting[];
-  stuck: boolean; waitingForMe: boolean; notStarted: boolean;
+  stuck: boolean; waitingForMe: boolean; notStarted: boolean; linearStatus: string;
   openGate: OpenGate | null;
   build: BuildRow[];
   pilot: string | null;

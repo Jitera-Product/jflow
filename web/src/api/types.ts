@@ -89,6 +89,7 @@ export type BoardCard = {
   stuck: boolean;
   waitingForMe: boolean;
   notStarted: boolean;
+  linearStatus: string;
   openGate: { id: string; from: string; to: string; opened: string; missing: Role[] } | null; // from, to: Linear labels
   build: BuildRow[];
   pilot: string | null;

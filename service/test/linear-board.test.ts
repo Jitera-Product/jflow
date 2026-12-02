@@ -20,7 +20,7 @@ function fakeFetch(answers: Record<string, Answer>, bodies: Body[] = []): typeof
 
 const node = (o: any) => ({
   id: 'u1', slugId: 's1', name: 'N', url: 'https://linear.app/x', updatedAt: '2026-11-20T00:00:00Z',
-  status: { type: 'started' }, lead: { name: 'Ken', email: 'Ken@X.com' },
+  status: { type: 'started', name: 'Development' }, lead: { name: 'Ken', email: 'Ken@X.com' },
   teams: { nodes: [{ key: 'CORE' }] }, labels: { nodes: [{ name: 'flow:spec' }] }, ...o,
 });
 
@@ -50,10 +50,22 @@ describe('listFlowProjects', () => {
     expect(out.map((p) => p.uuid)).toEqual(['u1', 'u4']);
     expect(out[0]).toEqual({
       uuid: 'u1', slugId: 's1', identifier: null, name: 'N', url: 'https://linear.app/x', team: 'CORE',
-      lead: { name: 'Ken', email: 'ken@x.com' }, flowLabel: 'flow:spec', state: 'started', updatedAt: '2026-11-20T00:00:00Z',
+      lead: { name: 'Ken', email: 'ken@x.com' }, flowLabel: 'flow:spec', state: 'started', statusName: 'Development', updatedAt: '2026-11-20T00:00:00Z',
     });
     expect(out[1]!.lead).toBeNull();
     expect(bodies[1]!.variables.after).toBe('c1');
+  });
+  it('a project not started anywhere is an idea in Intent; one already started or finished outside jflow is left out', async () => {
+    const none = { labels: { nodes: [] } };
+    const nodes = [
+      node({ id: 'backlog', status: { type: 'backlog', name: 'Backlog' }, ...none }),
+      node({ id: 'planned', status: { type: 'planned', name: 'Solution Design' }, ...none }),
+      node({ id: 'started', status: { type: 'started', name: 'Stabilization (QA)' }, ...none }),
+      node({ id: 'completed', status: { type: 'completed', name: 'Released' }, ...none }),
+      node({ id: 'two-labels', status: { type: 'backlog', name: 'Backlog' }, labels: { nodes: [{ name: 'flow:spec' }, { name: 'flow:ui' }] } }),
+    ];
+    const out = await listFlowProjects(fakeFetch({ BoardProjects: { data: { projects: { pageInfo: { hasNextPage: false, endCursor: null }, nodes } } } }), 'k', ['CORE']);
+    expect(out.map((p) => [p.uuid, p.flowLabel, p.statusName])).toEqual([['backlog', 'flow:intent', 'Backlog'], ['planned', 'flow:intent', 'Solution Design']]);
   });
 });
 

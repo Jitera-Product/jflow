@@ -20,7 +20,7 @@ export type ProjectData = {
 export type FlowProject = {
   uuid: string; slugId: string; identifier: string | null; name: string; url: string; team: string;
   lead: { name: string; email: string } | null;
-  flowLabel: string; state: string; updatedAt: string;
+  flowLabel: string; state: string; statusName: string; updatedAt: string;
 };
 
 export type ProjectPost = { author: string; createdAt: string; body: string; health: 'onTrack' | 'atRisk' | 'offTrack' | null };

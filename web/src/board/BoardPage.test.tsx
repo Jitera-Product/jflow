@@ -16,7 +16,7 @@ const stuck = card({
   waitsFor: [{ kind: 'owner', names: ['Mika'] }, { kind: 'engineer', names: ['sam@example.com'] }],
   openGate: { id: 'g1', from: 'flow:spec-review', to: 'flow:tdr', opened: '2026-11-20T10:00:00.000Z', missing: ['owner', 'engineer'] },
 });
-const fresh = card({ key: 'zz9', slugId: 'zz9', id: null, name: 'Export to CSV', stage: 'Intent', days: 2, notStarted: true, owner: null, waitsFor: [{ kind: 'owner', names: ['an owner'] }] });
+const fresh = card({ key: 'zz9', slugId: 'zz9', id: null, name: 'Export to CSV', stage: 'Intent', days: 2, notStarted: true, linearStatus: 'Backlog', owner: null, waitsFor: [{ kind: 'owner', names: ['an owner'] }] });
 const mineUi = card({ key: 'P-ENG-21', id: 'P-ENG-21', name: 'Folder templates', stage: 'UI', waitingForMe: true, owner: { name: 'Mika Sato', email: 'mika@example.com' } });
 const built = card({ key: 'P-ENG-18', id: 'P-ENG-18', name: 'Usage alerts', stage: 'Build', owner: { name: 'Ken Ito', email: 'ken@example.com' }, waitsFor: [{ kind: 'agent', names: ['the agent'] }] });
 const done = card({ key: 'P-ENG-7', id: 'P-ENG-7', name: 'Guest limits', stage: 'Done', since: '2026-11-18', waitsFor: [] });
@@ -46,7 +46,7 @@ test('four phase columns; cards show ID, stage, name, owner and a status chip; s
 
   const intent = within(region('Idea')).getByRole('link');
   expect(intent.getAttribute('href')).toBe('/f/zz9');
-  expect(within(intent).getByText('Not started in jflow')).toBeTruthy();
+  expect(within(intent).getByText('Not started in jflow · Backlog')).toBeTruthy();
   expect(within(intent).getByText('Needs an owner')).toBeTruthy();
   expect(within(intent).queryByText(/Stuck/)).toBeNull();
 

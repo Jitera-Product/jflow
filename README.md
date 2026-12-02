@@ -25,6 +25,9 @@ One Linear project = one problem = one run through the flow. Its issues are only
 breakdown into small pieces, about one PR each. A feature usually spans several repos, so
 artifacts do not live in a repo.
 
+A project with no `flow:*` label that Linear still has in a backlog or planned status shows on the
+board as an idea, ready to start. Projects already started or finished outside jflow stay off the board.
+
 ```mermaid
 flowchart LR
   intent["flow:intent"] -->|human approves| spec["flow:spec"]

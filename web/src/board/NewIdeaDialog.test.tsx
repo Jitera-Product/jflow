@@ -21,7 +21,7 @@ const created = { uuid: 'uuid-1', slugId: 'new1', url: 'https://linear.app/x/pro
 test('from the header: picked teams, owner preselected, requester is me, created in Linear, the chat opens, then the card shows in Idea as not started', async () => {
   const open = vi.fn();
   vi.stubGlobal('open', open);
-  const added = card({ key: 'new1', slugId: 'new1', id: null, name: 'Bulk invite', stage: 'Intent', notStarted: true, days: 0 });
+  const added = card({ key: 'new1', slugId: 'new1', id: null, name: 'Bulk invite', stage: 'Intent', notStarted: true, linearStatus: 'Backlog', days: 0 });
   const f = routeFetch({
     'GET /api/me': reply(200, me()),
     'GET /api/board': reply(200, board([])),
@@ -58,7 +58,7 @@ test('from the header: picked teams, owner preselected, requester is me, created
 
   const intent = await screen.findByRole('region', { name: 'Idea' });
   expect(await within(intent).findByText('Bulk invite')).toBeTruthy();
-  expect(within(intent).getByText('Not started in jflow')).toBeTruthy();
+  expect(within(intent).getByText('Not started in jflow · Backlog')).toBeTruthy();
   expect(callsTo(f, 'GET', '/api/board?refresh=1')).toHaveLength(1);
 
   expect(document.activeElement).toBe(d.getByRole('button', { name: 'Close' }));

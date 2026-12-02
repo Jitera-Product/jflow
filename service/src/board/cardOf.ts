@@ -28,7 +28,7 @@ export function cardOf(
     name: p.name, url: p.url, team: p.team, owner: p.lead,
     stage, days: wholeDaysSince(since, now), since, waitsFor: waits,
     stuck: pilot.mismatch || (!!openGate && now.getTime() - Date.parse(openGate.opened) > STUCK_DAYS * 86_400_000),
-    waitingForMe, notStarted: !file, openGate,
+    waitingForMe, notStarted: !file, linearStatus: p.statusName, openGate,
     build, pilot: pilot.pilot, pilotMismatch: pilot.mismatch,
     qa: checks.length ? { passed: checks.length - failed, failed } : null,
     agentActive: data.active,

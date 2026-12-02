@@ -3,6 +3,7 @@ import { isConfigured } from '../../settings/isConfigured.js';
 import { engineerOnly } from '../engineerOnly.js';
 import { header } from '../header.js';
 import { json } from '../json.js';
+import { localPathOr } from '../localPathOr.js';
 import { sameOrigin } from '../sameOrigin.js';
 import { send } from '../send.js';
 import type { HttpContext } from '../types.js';
@@ -33,6 +34,7 @@ export async function handle(ctx: HttpContext, req: IncomingMessage, res: Server
   if (path === '/workload' && req.method === 'GET') return send(res, 301, '', { location: `/people${search}` });
   if (path === '/mcp') return req.method === 'POST' ? mcp(ctx.deps, req, res) : send(res, 405, 'method not allowed');
   if (path === '/webhooks/gate' && req.method === 'POST') return webhook(ctx.deps, req, res);
+  if (path === '/api/sign-in' && req.method === 'GET') return send(res, 302, '', { location: localPathOr(new URLSearchParams(search).get('to'), '/') });
 
   const board = /^\/api\/(?:(me|board)|board\/feature\/([^/]+))$/.exec(path);
   if (board && req.method === 'GET') {

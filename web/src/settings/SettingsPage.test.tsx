@@ -267,7 +267,7 @@ test('shows Not allowed on 403', async () => {
 test('shows sign-in on 401', async () => {
   routeFetch({ ...base, 'GET /api/settings': reply(401, { error: 'sign_in' }) });
   render(<SettingsPage />);
-  expect(await screen.findByText(/Sign in through Cloudflare Access/)).toBeTruthy();
+  expect(await screen.findByText(/Your Cloudflare Access session has ended/)).toBeTruthy();
   expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
 });
 

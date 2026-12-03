@@ -1,6 +1,6 @@
-# Intent - <PROJECT-ID> <Project name>
+# Intent - <Project name>
 
-Linear: <project URL>
+URL: <project URL>
 
 **Problem.** What is wrong or missing today, for whom.
 

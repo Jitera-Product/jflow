@@ -173,7 +173,7 @@ describe('mcp tools', () => {
     const screens = [{ name: 'List', state: 'empty', file: 'uploads/list.png' }, { name: 'List', state: 'full', file: 'uploads/list2.png' }];
     expect(json(await call('save_ui_handoff', { link: 'https://figma.com/x', screens }))).toEqual({ file: '2-ui/README.md' });
     const md = (await docs.read(`${FOLDER}/2-ui/README.md`))!;
-    expect(md).toContain('# UI - P-ENG-12 Export');
+    expect(md).toContain('# UI - Export');
     expect(md).toContain('Handoff: https://figma.com/x');
     expect(md).toContain('| --- | --- | --- |\n| List | empty | uploads/list.png |\n| List | full | uploads/list2.png |');
     await call('save_ui_handoff', { link: 'https://figma.com/y', screens: [screens[0]] });

@@ -1,6 +1,6 @@
-# Status - <PROJECT-ID> <Project name>
+# Status - <Project name>
 
-Linear: <project URL>
+URL: <project URL>
 
 | # | Stage | Status | File | Updated | By |
 | --- | --- | --- | --- | --- | --- |

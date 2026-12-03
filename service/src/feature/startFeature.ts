@@ -10,7 +10,7 @@ export async function startFeature(deps: Deps, ref: string, by: string): Promise
   if (f.folder && f.status !== null) return f;
   const folder = f.folder ?? `${deps.config.flowFolder}/${f.identifier} ${f.name.replaceAll('/', '-')}`;
   const fill = (file: string) => readFileSync(join(deps.config.templatesDir, file), 'utf8')
-    .replaceAll('<PROJECT-ID>', f.identifier).replaceAll('<Project name>', f.name).replaceAll('<project URL>', f.url);
+    .replaceAll('<Project name>', f.name).replaceAll('<project URL>', f.url);
   const status = appendLog(fill('0-status.md'), `${day(deps)} - Intent - ${by} - folder created`);
   await deps.docs.create(`${folder}/0-status.md`, status);
   if (!f.files.includes('1-intent.md')) await deps.docs.create(`${folder}/1-intent.md`, fill('1-intent.md'));

@@ -90,10 +90,10 @@ describe('features', () => {
     expect(f.files).toEqual(['0-status.md', '1-intent.md']);
     expect(tracker.labels).toEqual(['flow:intent']);
     const md = (await docs.read('documents/Flow/P-ENG-13 Import/0-status.md'))!;
-    expect(md).toContain('# Status - P-ENG-13 Import');
+    expect(md).toContain('# Status - Import');
     expect(md).toContain('- 2026-11-23 - Intent - Flow agent (test) - folder created');
     expect(md).not.toContain('<stage>');
-    expect(await docs.read('documents/Flow/P-ENG-13 Import/1-intent.md')).toContain('Linear: https://linear.app/x/project/export-abc');
+    expect(await docs.read('documents/Flow/P-ENG-13 Import/1-intent.md')).toContain('URL: https://linear.app/x/project/export-abc');
   });
   it('two folders for one project: no_folder, names both', async () => {
     await docs.create('documents/Flow/P-ENG-12 Export copy/0-status.md', 'x');

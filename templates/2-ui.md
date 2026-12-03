@@ -1,4 +1,4 @@
-# UI - <PROJECT-ID> <Project name>
+# UI - <Project name>
 
 Handoff: <handoff link>
 

@@ -10,9 +10,11 @@ import { memoryPersonalSettingsStore } from '../src/personal/memoryPersonalSetti
 import { memoryFeatureChatStore } from '../src/featureChats/memoryFeatureChatStore.js';
 import type { Config } from '../src/config/types.js';
 import { memoryDocuments } from '../src/documents/memoryDocuments.js';
+import type { Documents } from '../src/documents/types.js';
 import { createHttpServer } from '../src/http/createHttpServer.js';
 import { memorySettingsStore } from '../src/settings/memorySettingsStore.js';
 import { openSettings } from '../src/settings/openSettings.js';
+import { fakeTracker } from './fakeTracker.js';
 
 const TEAM = 'team.cloudflareaccess.com';
 const AUD = 'aud-1';
@@ -21,7 +23,8 @@ const FWD = { 'x-forwarded-proto': 'https', 'x-forwarded-host': 'flow.example.co
 const MIKA = 'mika@jitera.com';
 const EVE = 'eve@jitera.com';
 const WEB = fileURLToPath(new URL('./fixtures/web', import.meta.url));
-const config = { flowFolder: 'documents/Flow', templatesDir: '', webDir: WEB, access: { teamDomain: TEAM, aud: AUD } } as Config;
+const TEMPLATES = fileURLToPath(new URL('../../templates', import.meta.url));
+const config = { flowFolder: 'documents/Flow', templatesDir: TEMPLATES, webDir: WEB, access: { teamDomain: TEAM, aud: AUD } } as Config;
 const NOW = new Date('2026-11-26T12:00:00.000Z');
 
 type Body = { query: string; variables: any };
@@ -30,6 +33,8 @@ let linearFails: boolean;
 let userLookupFails: boolean;
 let createFails: boolean;
 const ANN = 'ann@jitera.com';
+const NEW_URL = 'https://linear.app/x/project/export-to-csv-abc123';
+const NEW = { id: 'u-new', slugId: 'abc123', projectId: null, name: 'Export to CSV', url: NEW_URL, teams: ['CORE'], lead: null, flowLabel: 'flow:intent' };
 const fakeLinear = (async (_url: unknown, init: { body: string }) => {
   const body = JSON.parse(init.body) as Body;
   bodies.push(body);
@@ -45,7 +50,7 @@ const fakeLinear = (async (_url: unknown, init: { body: string }) => {
     ] } }] } },
     BoardUserByEmail: { users: { nodes: users[body.variables.email] ? [users[body.variables.email]] : [] } },
     BoardCreateLookup: { teams: { nodes: [{ id: 't-core' }] }, projectLabels: { nodes: [{ id: 'l-intent', name: 'flow:intent' }] } },
-    BoardProjectCreate: { projectCreate: { success: true, project: { id: 'u-new', slugId: 'new-1', url: 'https://linear.app/x/project/new-1' } } },
+    BoardProjectCreate: { projectCreate: { success: true, project: { id: 'u-new', slugId: 'abc123', url: NEW_URL } } },
   }[op as string];
   return new Response(JSON.stringify({ data }), { status: 200 });
 }) as unknown as typeof fetch;
@@ -62,12 +67,14 @@ beforeAll(async () => {
 let server: Server;
 let base: string;
 let settings: Awaited<ReturnType<typeof openSettings>>;
+let docs: Documents;
 const saved = { docsUrl: 'https://d.example.com', docsToken: 'DOCS-TOKEN-AAA', linearApiKey: 'LIN-KEY-BBB', teams: ['ENG', 'CORE'], engineers: [MIKA] };
 async function start() {
   settings = await openSettings(memorySettingsStore(), 'k'.repeat(32), { engineers: [MIKA] }, () => NOW);
   await settings.save(saved, MIKA);
   const chats = await openChatTokens(memoryChatTokenStore(), 'k'.repeat(32), [], () => NOW);
-  const deps = { config, settings, chats, featureChats: memoryFeatureChatStore(), activity: memoryFeatureActivityStore(), personal: memoryPersonalSettingsStore(), docs: memoryDocuments({}), tracker: {} as never, now: () => NOW };
+  docs = memoryDocuments({});
+  const deps = { config, settings, chats, featureChats: memoryFeatureChatStore(), activity: memoryFeatureActivityStore(), personal: memoryPersonalSettingsStore(), docs, tracker: fakeTracker(NEW), now: () => NOW };
   server = createHttpServer(deps, { jwks, fetch: fakeLinear });
   await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
   base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
@@ -131,7 +138,7 @@ describe('POST /api/ideas', () => {
   it('creates the Linear project with team, lead, label and the two headings', async () => {
     const r = await post(idea);
     expect(r.status).toBe(200);
-    expect(await r.json()).toEqual({ uuid: 'u-new', slugId: 'new-1', url: 'https://linear.app/x/project/new-1', chatUrl: null });
+    expect(await r.json()).toEqual({ uuid: 'u-new', slugId: 'abc123', url: NEW_URL, folder: 'documents/Flow/Export to CSV', chatUrl: null });
     expect(bodies.find((b) => b.query.includes('BoardCreateLookup'))!.variables).toMatchObject({ key: 'CORE', label: 'flow:intent' });
     expect(bodies.at(-1)!.variables.input).toEqual({
       name: 'Export to CSV', description: 'Ops cannot export. They copy by hand.',
@@ -148,10 +155,20 @@ describe('POST /api/ideas', () => {
       expect(bodies.at(-1)!.variables.input).not.toHaveProperty('leadId');
     }
   });
-  it('returns a new chat link with the Flow agent when it is set', async () => {
+  it('makes the flow folder with the idea in 1-intent.md, and the chat link opens it', async () => {
     await settings.save({ ...saved, flowAgentUrl: 'https://studio.jitera.app/p/core/chat?a=agent-1' }, MIKA);
     const r = await post(idea);
-    expect((await r.json()).chatUrl).toBe('https://studio.jitera.app/p/core/chat?a=agent-1');
+    expect((await r.json()).chatUrl).toBe(`https://studio.jitera.app/p/core/docs/${encodeURIComponent('/Flow/Export to CSV')}?a=agent-1`);
+    expect(await docs.read('documents/Flow/Export to CSV/0-status.md')).toMatch(/URL: https:\/\/linear\.app\/x\/project\/export-to-csv-abc123[\s\S]*Intent - eve@jitera\.com - folder created/);
+    expect(await docs.read('documents/Flow/Export to CSV/1-intent.md'))
+      .toContain('**Problem.** Ops cannot export.\nThey copy by hand.\n\nFor: Ops team\n\nRequested by: eve@jitera.com\n');
+  });
+  it('a Jitera failure still creates the idea, with no folder and a new chat link', async () => {
+    await settings.save({ ...saved, flowAgentUrl: 'https://studio.jitera.app/p/core/chat?a=agent-1' }, MIKA);
+    docs.create = async () => { throw new Error('down DOCS-TOKEN-AAA'); };
+    const r = await post(idea);
+    expect(r.status).toBe(200);
+    expect(await r.json()).toMatchObject({ slugId: 'abc123', folder: null, chatUrl: 'https://studio.jitera.app/p/core/chat?a=agent-1' });
   });
   it.each([{ title: '  ' }, { team: 'NOPE' }, { team: '' }])('400 invalid for %j', async (bad) => {
     const r = await post({ ...idea, ...bad });

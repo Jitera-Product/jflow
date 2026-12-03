@@ -628,3 +628,39 @@ describe('web app files', () => {
     expect((await post(gatePath, 'x=1', FORM)).status).toBe(404);
   });
 });
+
+describe('POST /api/board/feature/<key>/start', () => {
+  const IMPORT: TrackerProject = { ...PROJECT, projectId: 'P-ENG-13', slugId: 'def', url: 'https://linear.app/x/project/import-def', name: 'Import', flowLabel: null };
+  const about = (async () => new Response(JSON.stringify({ data: { project: {
+    description: 'Short', content: 'Imports fail on big files.', projectUpdates: { nodes: [] }, comments: { nodes: [] },
+  } } }))) as unknown as typeof fetch;
+  beforeEach(async () => {
+    await new Promise<void>((r) => server.close(() => r()));
+    tracker = fakeTracker(IMPORT);
+    deps = { ...deps, tracker };
+    await settings.save({ docsUrl: 'https://docs.example.com', docsToken: 'DOCS-TOKEN-AAA', linearApiKey: 'LIN-KEY-BBB', teams: ['ENG'], engineers: ENGINEERS, flowAgentUrl: 'https://studio.jitera.app/p/core/chat?a=agent-1' }, MIKA);
+    server = createHttpServer(deps, { jwks, fetch: about });
+    await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+    base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  });
+
+  it('makes the folder with the Linear description as the problem and returns its chat link', async () => {
+    const r = await apiPost('/api/board/feature/def/start', {}, 'eve@jitera.com');
+    expect(r.status).toBe(200);
+    expect(await r.json()).toEqual({
+      folder: 'documents/Flow/Import',
+      chatUrl: `https://studio.jitera.app/p/core/docs/${encodeURIComponent('/Flow/Import')}?a=agent-1`,
+    });
+    expect(await docs.read('documents/Flow/Import/1-intent.md')).toContain('**Problem.** Imports fail on big files.');
+    expect(await docs.read('documents/Flow/Import/0-status.md')).toContain('Intent - eve@jitera.com - folder created');
+    expect(tracker.labels).toEqual(['flow:intent']);
+    expect((await apiPost('/api/board/feature/def/start', {}, 'eve@jitera.com')).status).toBe(200);
+    expect(await docs.list('documents/Flow')).toEqual(['Import/', 'P-ENG-12 Export/']);
+  });
+  it('refuses another site and a missing Access login; an unknown key is 404', async () => {
+    expect((await apiPost('/api/board/feature/def/start', {}, MIKA, { origin: 'https://evil.example.com' })).status).toBe(403);
+    expect((await post('/api/board/feature/def/start', '{}', { ...JSON_H, origin: ORIGIN })).status).toBe(401);
+    expect((await apiPost('/api/board/feature/fff/start', {})).status).toBe(404);
+    expect(await docs.list('documents/Flow')).toEqual(['P-ENG-12 Export/']);
+  });
+});

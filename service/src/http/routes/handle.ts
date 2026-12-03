@@ -19,6 +19,7 @@ import { apiMe } from './apiMe.js';
 import { apiMeGithub } from './apiMeGithub.js';
 import { apiSettings } from './apiSettings.js';
 import { apiSetup } from './apiSetup.js';
+import { apiStartFeature } from './apiStartFeature.js';
 import { apiTestGithub } from './apiTestGithub.js';
 import { apiTestJitera } from './apiTestJitera.js';
 import { apiWaitingReviews } from './apiWaitingReviews.js';
@@ -35,6 +36,17 @@ export async function handle(ctx: HttpContext, req: IncomingMessage, res: Server
   if (path === '/mcp') return req.method === 'POST' ? mcp(ctx.deps, req, res) : send(res, 405, 'method not allowed');
   if (path === '/webhooks/gate' && req.method === 'POST') return webhook(ctx.deps, req, res);
   if (path === '/api/sign-in' && req.method === 'GET') return send(res, 302, '', { location: localPathOr(new URLSearchParams(search).get('to'), '/') });
+
+  const started = /^\/api\/board\/feature\/([^/]+)\/start$/.exec(path);
+  if (started && req.method === 'POST') {
+    if (!sameOrigin(req)) return json(res, 403, { error: 'refused' });
+    const email = await verifyAccess(header(req, 'cf-access-jwt-assertion'), { ...ctx.deps.config.access, jwks: ctx.opts.jwks });
+    if (!email) return json(res, 401, { error: 'sign_in' });
+    if (!isConfigured(ctx.deps.settings.get())) {
+      return json(res, 409, { error: 'not_configured', message: 'An engineer has to finish setup on /settings first.' });
+    }
+    return apiStartFeature(ctx, res, email, started[1]!);
+  }
 
   const board = /^\/api\/(?:(me|board)|board\/feature\/([^/]+))$/.exec(path);
   if (board && req.method === 'GET') {

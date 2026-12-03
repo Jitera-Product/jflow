@@ -17,6 +17,7 @@ import { openGate } from '../src/gates/openGate.js';
 import type { Decision } from '../src/gates/types.js';
 import { signRow } from '../src/gates/signRow.js';
 import type { TrackerProject } from '../src/linear/types.js';
+import { fakeTracker } from './fakeTracker.js';
 import { memorySettingsStore } from '../src/settings/memorySettingsStore.js';
 import { openSettings } from '../src/settings/openSettings.js';
 import { readGates } from '../src/status/readGates.js';
@@ -36,23 +37,13 @@ await settings.save({ docsUrl: '', tdrFolder: '', teams: ['ENG'], engineers: ENG
 const chats = await openChatTokens(memoryChatTokenStore(), 'k'.repeat(32), [], () => new Date());
 
 const PROJECT: TrackerProject = {
-  id: 'uuid-12', identifier: 'P-ENG-12', name: 'Export', url: 'https://linear.app/x/project/export-abc',
+  id: 'uuid-12', slugId: 'abc', projectId: 'P-ENG-12', name: 'Export', url: 'https://linear.app/x/project/export-abc',
   teams: ['ENG'], lead: { name: 'Mika', email: 'mika@jitera.com' }, flowLabel: 'flow:spec-review',
 };
 
-function fakeTracker(project: TrackerProject) {
-  const t = {
-    labels: project.flowLabel ? [project.flowLabel] : ([] as string[]),
-    async getProject(ref: string) {
-      return ref.toUpperCase() === project.identifier ? { ...project, flowLabel: t.labels[0] ?? null } : null;
-    },
-    async setFlowLabel(_id: string, label: string) { t.labels = [label]; },
-  };
-  return t;
-}
 
 const statusMd = readFileSync(`${TEMPLATES}/0-status.md`, 'utf8')
-  .replaceAll('<PROJECT-ID>', 'P-ENG-12').replaceAll('<Project name>', 'Export').replaceAll('<project URL>', PROJECT.url);
+  .replaceAll('<Project name>', 'Export').replaceAll('<project URL>', PROJECT.url);
 
 let docs: Documents;
 let tracker: ReturnType<typeof fakeTracker>;
@@ -76,7 +67,7 @@ describe('features', () => {
     expect(f.files).toEqual(['0-status.md', '2-spec.md']);
   });
   it('asks for the project ID when the ref is not found', async () => {
-    await expect(loadFeature(deps, 'https://linear.app/x/project/export-abc'))
+    await expect(loadFeature(deps, 'https://linear.app/x/project/other-fff'))
       .rejects.toMatchObject({ code: 'not_found', message: expect.stringContaining('P-CORE-396') });
   });
   it('refuses a project of a team that is not enabled', async () => {
@@ -84,16 +75,16 @@ describe('features', () => {
     await expect(loadFeature(deps, 'P-ENG-12')).rejects.toMatchObject({ code: 'team_not_enabled' });
   });
   it('starts a feature: folder, files, log and flow:intent', async () => {
-    setup({ ...PROJECT, identifier: 'P-ENG-13', name: 'Import', flowLabel: null });
+    setup({ ...PROJECT, projectId: 'P-ENG-13', slugId: 'def', url: 'https://linear.app/x/project/import-def', name: 'Import', flowLabel: null });
     const f = await startFeature(deps, 'P-ENG-13', 'Flow agent (test)');
-    expect(f.folder).toBe('documents/Flow/P-ENG-13 Import');
+    expect(f).toMatchObject({ folder: 'documents/Flow/Import', identifier: 'def' });
     expect(f.files).toEqual(['0-status.md', '1-intent.md']);
     expect(tracker.labels).toEqual(['flow:intent']);
-    const md = (await docs.read('documents/Flow/P-ENG-13 Import/0-status.md'))!;
-    expect(md).toContain('# Status - P-ENG-13 Import');
+    const md = (await docs.read('documents/Flow/Import/0-status.md'))!;
+    expect(md).toContain('# Status - Import');
     expect(md).toContain('- 2026-11-23 - Intent - Flow agent (test) - folder created');
     expect(md).not.toContain('<stage>');
-    expect(await docs.read('documents/Flow/P-ENG-13 Import/1-intent.md')).toContain('Linear: https://linear.app/x/project/export-abc');
+    expect(await docs.read('documents/Flow/Import/1-intent.md')).toContain('URL: https://linear.app/x/project/import-def');
   });
   it('two folders for one project: no_folder, names both', async () => {
     await docs.create('documents/Flow/P-ENG-12 Export copy/0-status.md', 'x');
@@ -103,15 +94,55 @@ describe('features', () => {
     expect(e.message).toContain('P-ENG-12 Export copy/');
   });
   it('start finishes a half-created folder and keeps its 1-intent.md', async () => {
-    setup({ ...PROJECT, identifier: 'P-ENG-13', name: 'Import', flowLabel: null });
+    setup({ ...PROJECT, projectId: 'P-ENG-13', slugId: 'def', url: 'https://linear.app/x/project/import-def', name: 'Import', flowLabel: null });
     await docs.create('documents/Flow/P-ENG-13 Import/1-intent.md', 'mine');
     const f = await startFeature(deps, 'P-ENG-13', 'Flow agent (test)');
     expect(f.folder).toBe('documents/Flow/P-ENG-13 Import');
     expect(await docs.read('documents/Flow/P-ENG-13 Import/0-status.md')).toContain('folder created');
     expect(await docs.read('documents/Flow/P-ENG-13 Import/1-intent.md')).toBe('mine');
   });
+  it('a folder named by the project is found by ID, slug and URL, and keyed by the slug', async () => {
+    const IMPORT = { ...PROJECT, projectId: 'P-ENG-13', slugId: 'def', url: 'https://linear.app/x/project/import-def', name: 'Import' };
+    setup(IMPORT);
+    await docs.create('documents/Flow/Import/0-status.md', 'URL: https://linear.app/x/project/import-def\n');
+    for (const ref of ['P-ENG-13', 'def', 'https://linear.app/x/project/import-def']) {
+      expect(await loadFeature(deps, ref)).toMatchObject({ identifier: 'def', folder: 'documents/Flow/Import' });
+    }
+  });
+  it('a project renamed in Linear keeps its folder', async () => {
+    setup({ ...PROJECT, projectId: 'P-ENG-13', slugId: 'def', name: 'Import' });
+    await docs.create('documents/Flow/Old name/0-status.md', 'URL: https://linear.app/x/project/old-name-def\n');
+    expect(await loadFeature(deps, 'def')).toMatchObject({ folder: 'documents/Flow/Old name' });
+  });
+  it('a name another project has gets the slug; a / in the name becomes -', async () => {
+    setup({ ...PROJECT, projectId: 'P-ENG-13', slugId: 'def', url: 'https://linear.app/x/project/import-def', name: 'Import', flowLabel: null });
+    await docs.create('documents/Flow/Import/0-status.md', 'URL: https://linear.app/x/project/import-fff\n');
+    expect((await startFeature(deps, 'def', 'x')).folder).toBe('documents/Flow/Import def');
+    expect((await loadFeature(deps, 'def')).folder).toBe('documents/Flow/Import def');
+    setup({ ...PROJECT, projectId: 'P-ENG-14', slugId: 'eee', url: 'https://linear.app/x/project/a-b-eee', name: 'A/B', flowLabel: null });
+    expect((await startFeature(deps, 'P-ENG-14', 'x')).folder).toBe('documents/Flow/A-B');
+    expect((await loadFeature(deps, 'eee')).folder).toBe('documents/Flow/A-B');
+  });
+  it('an old folder opened by slug keeps its ID key, so its gates stay valid', async () => {
+    const g = await openGate(deps, 'P-ENG-12', 'flow:plan', ORIGIN);
+    expect(await loadFeature(deps, 'abc')).toMatchObject({ identifier: 'P-ENG-12', folder: FOLDER });
+    const d = await decideGate(deps, { project: 'abc', gate: g.gate, email: 'mika@jitera.com', decision: 'approve', channel: 'page' });
+    expect(d).toMatchObject({ status: 'approved' });
+  });
+  it('a Jitera read error is thrown, not taken for "no folder"', async () => {
+    setup({ ...PROJECT, projectId: 'P-ENG-13', slugId: 'def', name: 'Import', flowLabel: null });
+    docs.read = async () => { throw new Error('down'); };
+    await expect(startFeature(deps, 'def', 'x')).rejects.toThrow('down');
+  });
+  it('start writes the given problem into 1-intent.md', async () => {
+    setup({ ...PROJECT, projectId: 'P-ENG-13', slugId: 'def', name: 'Import', flowLabel: null });
+    await startFeature(deps, 'def', 'x', 'Exports $1 time out.\n\nFor: admins');
+    const md = (await docs.read('documents/Flow/Import/1-intent.md'))!;
+    expect(md).toContain('**Problem.** Exports $1 time out.\n\nFor: admins');
+    expect(md).toContain('**Outcome.**');
+  });
   it('start keeps an existing flow label', async () => {
-    setup({ ...PROJECT, identifier: 'P-ENG-13', name: 'Import', flowLabel: 'flow:spec' });
+    setup({ ...PROJECT, projectId: 'P-ENG-13', slugId: 'def', url: 'https://linear.app/x/project/import-def', name: 'Import', flowLabel: 'flow:spec' });
     await startFeature(deps, 'P-ENG-13', 'Flow agent (test)');
     expect(tracker.labels).toEqual(['flow:spec']);
   });

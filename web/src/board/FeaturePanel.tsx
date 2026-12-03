@@ -1,6 +1,8 @@
 import { MessageSquare, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { ApiError } from '@/api/ApiError';
 import { getFeaturePanel } from '@/api/getFeaturePanel';
+import { startFeature } from '@/api/startFeature';
 import type { FeaturePanelView } from '@/api/types';
 import { Button } from '@/components/ui/Button';
 import { daysText } from '@/lib/daysText';
@@ -11,6 +13,7 @@ import { PanelSection } from './PanelSection';
 import { PilotSection } from './PilotSection';
 import { PostsSection } from './PostsSection';
 import { QaSection } from './QaSection';
+import { shownIdOf } from './shownIdOf';
 import { StageChip } from './StageChip';
 import { StageTimeline } from './StageTimeline';
 import { WorkSection } from './WorkSection';
@@ -20,6 +23,9 @@ const NOTE = 'bg-secondary mx-7 mt-6 rounded-md px-3 py-2';
 export function FeaturePanel({ featureKey, onClose }: { featureKey: string; onClose: () => void }) {
   const [view, setView] = useState<FeaturePanelView | null>(null);
   const [failed, setFailed] = useState<unknown>(null);
+  const [reload, setReload] = useState(0);
+  const [starting, setStarting] = useState(false);
+  const [chatProblem, setChatProblem] = useState<string | null>(null);
   const close = useRef<HTMLButtonElement>(null);
 
   // Focus moves into the panel; on close it goes back to the card that opened it, if any.
@@ -51,10 +57,26 @@ export function FeaturePanel({ featureKey, onClose }: { featureKey: string; onCl
     return () => {
       live = false;
     };
-  }, [featureKey]);
+  }, [featureKey, reload]);
+
+  // a feature with no folder gets one first, so the agent in the chat sees the idea
+  const openChat = async (key: string) => {
+    setStarting(true);
+    setChatProblem(null);
+    try {
+      const started = await startFeature(key);
+      if (started.chatUrl) window.open(started.chatUrl, '_blank', 'noopener,noreferrer');
+      setReload((n) => n + 1);
+    } catch (e) {
+      setChatProblem((e instanceof ApiError && e.message) || 'Could not make the flow folder. Try again.');
+    } finally {
+      setStarting(false);
+    }
+  };
 
   const c = view?.card;
-  const title = c ? (c.id ? `${c.id} ${c.name}` : c.name) : featureKey;
+  const id = c && shownIdOf(c);
+  const title = c ? (id ? `${id} ${c.name}` : c.name) : featureKey;
   const fileMeta = (f: string) => {
     const row = view?.stages.find((s) => s.file === f);
     return row ? [row.by, shortDate(row.date)].filter(Boolean).join(', ') : '';
@@ -67,7 +89,7 @@ export function FeaturePanel({ featureKey, onClose }: { featureKey: string; onCl
     >
       <div className="flex flex-col gap-3.5 border-b px-7 pt-6 pb-5">
         <div className="flex items-center gap-2">
-          {c?.id && <span className="text-muted-foreground font-mono text-xs">{c.id}</span>}
+          {id && <span className="text-muted-foreground font-mono text-xs">{id}</span>}
           {c && <StageChip stage={c.stage} />}
           <Button ref={close} variant="ghost" size="icon" className="ml-auto" aria-label="Close" onClick={onClose}>
             <X />
@@ -81,11 +103,13 @@ export function FeaturePanel({ featureKey, onClose }: { featureKey: string; onCl
               <span>{`In ${c.stage} for `}<b className="text-foreground font-medium">{daysText(c.days)}</b></span>
             </div>
             <div className="flex flex-wrap gap-2">
-              {view.chatUrl && (
+              {view.chatUrl && (view.folder ? (
                 <Button asChild>
                   <a href={view.chatUrl} target="_blank" rel="noopener noreferrer"><MessageSquare aria-hidden="true" />Open in Jitera chat</a>
                 </Button>
-              )}
+              ) : (
+                <Button loading={starting} onClick={() => openChat(c.key)}><MessageSquare aria-hidden="true" />Open in Jitera chat</Button>
+              ))}
               <Button asChild variant="outline">
                 <a href={view.linearUrl} target="_blank" rel="noopener noreferrer">Open in Linear</a>
               </Button>
@@ -100,6 +124,7 @@ export function FeaturePanel({ featureKey, onClose }: { featureKey: string; onCl
       ) : (
         <>
           {view.notice && <p className={NOTE}>{view.notice}</p>}
+          {chatProblem && <p role="alert" className={NOTE}>{chatProblem}</p>}
           {c.notStarted && <p className={NOTE}>Not started in jflow</p>}
           {view.about && (
             <>

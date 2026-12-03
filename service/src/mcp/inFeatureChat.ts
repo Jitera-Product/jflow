@@ -1,4 +1,5 @@
 import type { Deps } from '../feature/types.js';
+import { loadFeature } from '../feature/loadFeature.js';
 import { storedChat } from '../featureChats/storedChat.js';
 import { chatIdOf } from './chatIdOf.js';
 import { chatPointer } from './chatPointer.js';
@@ -13,7 +14,8 @@ const warn = (what: string, feature: string, e: unknown) =>
 export async function inFeatureChat<R extends Result>(
   deps: Deps, project: string, meta: Record<string, unknown> | undefined, body: () => Promise<R>,
 ): Promise<R | Result> {
-  const feature = project.trim().toUpperCase();
+  // ponytail: loads the feature once more per tool call, to key the chat the way the board does
+  const feature = await loadFeature(deps, project).then((f) => f.identifier, () => project.trim());
   const chat = chatIdOf(meta);
   const stored = chat ? await storedChat(deps, feature) : null;
   if (stored && stored !== chat) return { isError: true, content: [{ type: 'text', text: await chatPointer(deps, feature, stored) }] };

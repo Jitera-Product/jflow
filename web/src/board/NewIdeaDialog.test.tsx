@@ -16,7 +16,7 @@ const owners = (defaultOwnerId: string | null) => ({
   defaultOwnerId,
 });
 const CHAT = 'https://studio.jitera.app/p/core/chat?a=agent-1';
-const created = { uuid: 'uuid-1', slugId: 'new1', url: 'https://linear.app/x/project/new1', chatUrl: CHAT };
+const created = { uuid: 'uuid-1', slugId: 'new1', url: 'https://linear.app/x/project/new1', folder: 'documents/Flow/Bulk invite', chatUrl: CHAT };
 
 test('from the header: picked teams, owner preselected, requester is me, created in Linear, the chat opens, then the card shows in Idea as not started', async () => {
   const open = vi.fn();
@@ -51,7 +51,7 @@ test('from the header: picked teams, owner preselected, requester is me, created
   expect(open).toHaveBeenCalledWith(CHAT, '_blank', 'noopener,noreferrer');
   expect(d.getByRole('link', { name: 'Open the chat' }).getAttribute('href')).toBe(CHAT);
   expect(d.getByRole('link', { name: 'Open in Linear' }).getAttribute('href')).toBe(created.url);
-  expect(d.getByText('Start it in the Jitera chat with the Flow agent, using the project ID from Linear.')).toBeTruthy();
+  expect(d.getByText('The flow folder is ready: the Flow agent in the chat sees the idea.')).toBeTruthy();
   expect(bodyOf(f, 'POST', '/api/ideas')).toEqual({
     title: 'Bulk invite', problem: 'Admins add people one by one.', audience: 'Workspace admins', team: 'ENG', ownerId: 'u1',
   });
@@ -71,7 +71,7 @@ test('from the header: picked teams, owner preselected, requester is me, created
 test('Escape closes the dialog before and after success; without a chat link nothing opens', async () => {
   const open = vi.fn();
   vi.stubGlobal('open', open);
-  routeFetch({ 'GET /api/ideas/owners?team=ENG': reply(200, owners('u1')), 'POST /api/ideas': reply(200, { ...created, chatUrl: null }) });
+  routeFetch({ 'GET /api/ideas/owners?team=ENG': reply(200, owners('u1')), 'POST /api/ideas': reply(200, { ...created, folder: null, chatUrl: null }) });
   const onClose = vi.fn();
   const user = userEvent.setup();
   render(<NewIdeaDialog teams={['ENG']} requester="mika@example.com" onClose={onClose} />);
@@ -87,6 +87,7 @@ test('Escape closes the dialog before and after success; without a chat link not
   await screen.findByText('Created in Linear');
   expect(open).not.toHaveBeenCalled();
   expect(screen.queryByRole('link', { name: 'Open the chat' })).toBeNull();
+  expect(screen.getByText('The folder is made when you open the chat from the board.')).toBeTruthy();
   expect(screen.getByRole('link', { name: 'See it on the board' }).getAttribute('href')).toBe('/');
   await user.keyboard('{Escape}');
   expect(onClose).toHaveBeenCalledTimes(2);

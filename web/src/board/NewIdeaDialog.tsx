@@ -109,7 +109,7 @@ export function NewIdeaDialog({ teams, requester, onClose, onCreated }: Props) {
               <a href={created.url} target="_blank" rel="noopener noreferrer" className={LINK}>Open in Linear</a>
               <a href="/" className={LINK}>See it on the board</a>
             </div>
-            <p>Start it in the Jitera chat with the Flow agent, using the project ID from Linear.</p>
+            <p>{created.folder ? 'The flow folder is ready: the Flow agent in the chat sees the idea.' : 'The folder is made when you open the chat from the board.'}</p>
             <div className="flex justify-end">
               <Button ref={close} onClick={onClose}>Close</Button>
             </div>

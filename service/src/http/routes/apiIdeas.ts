@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { z } from 'zod';
+import { startFeature } from '../../feature/startFeature.js';
 import { chatUrlOf } from '../../featureChats/chatUrlOf.js';
 import { createFlowProject } from '../../linear/createFlowProject.js';
 import { findUserByEmail } from '../../linear/findUserByEmail.js';
@@ -42,7 +43,13 @@ export async function apiIdeas(ctx: HttpContext, req: IncomingMessage, res: Serv
     } catch {
       return json(res, 502, { error: 'linear', message: 'Linear refused the project. Try again or check the title and owner.' });
     }
-    json(res, 200, { ...created, chatUrl: chatUrlOf(flowAgentUrl, null, null) });
+    // the idea stands without its folder: "Open in Jitera chat" on the board makes it later
+    const problemText = [problem, audience && `For: ${audience}`, `Requested by: ${email}`].filter(Boolean).join('\n\n');
+    const folder = await startFeature(ctx.deps, created.slugId, email, problemText).then((f) => f.folder, (e: unknown) => {
+      console.warn(`jflow: no flow folder for ${created.slugId}: ${e instanceof Error ? e.message : String(e)}`);
+      return null;
+    });
+    json(res, 200, { ...created, folder, chatUrl: chatUrlOf(flowAgentUrl, folder, null) });
   } catch {
     json(res, 502, { error: 'linear', message: 'Linear did not answer. Check the key and try again.' });
   }

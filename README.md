@@ -28,6 +28,10 @@ artifacts do not live in a repo.
 A project with no `flow:*` label that Linear still has in a backlog or planned status shows on the
 board as an idea, ready to start. Projects already started or finished outside jflow stay off the board.
 
+A new idea gets its Jitera folder at once, named by the project (`documents/Flow/<Project name>/`),
+with the idea written into `1-intent.md`. An idea made in Linear gets its folder the first time
+someone opens its chat from the board. So the Flow agent in the chat always knows what the idea is.
+
 ```mermaid
 flowchart LR
   intent["flow:intent"] -->|human approves| spec["flow:spec"]

@@ -1,4 +1,4 @@
-# Plan - <PROJECT-ID> <Project name>
+# Plan - <Project name>
 
 **Order.** Which pieces go first and why (schema before API before UI, and so on).
 

@@ -1,5 +1,7 @@
-// The line is written as "Linear: <url>", "Linear: url" or "Linear: [text](url)"; slugId is the last "-" part of the project segment.
+import { slugOfProjectUrl } from '../linear/slugOfProjectUrl.js';
+
+// The line is "URL: <url>", or "Linear: <url>" in older files; the url may be bare, in <>, or a [text](url) link.
 export function slugOfStatus(md: string): string | null {
-  const seg = /^Linear:.*?https?:\/\/[^\s<>()]+?\/project\/([^/\s<>()\]]+)/m.exec(md)?.[1];
-  return seg ? seg.slice(seg.lastIndexOf('-') + 1) || null : null;
+  const line = /^(?:URL|Linear):(.*)$/m.exec(md)?.[1];
+  return line ? slugOfProjectUrl(line) : null;
 }

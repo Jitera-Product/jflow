@@ -1,4 +1,4 @@
-# Spec - <PROJECT-ID> <Project name>
+# Spec - <Project name>
 
 **Requirements.** Numbered, testable.
 

@@ -38,7 +38,7 @@ const panel: FeaturePanelView = {
 
 const CHAT = 'https://studio.jitera.app/p/core/docs/%2FFlow%2FP-ENG-12%20Search%20filters?a=agent-1&c=6f1c1d8e-0000-4000-8000-000000000001';
 
-const routes = (extra: Record<string, Response> = {}) => ({
+const routes = (extra: Record<string, Response | Response[]> = {}) => ({
   'GET /api/me': reply(200, me()),
   'GET /api/board': reply(200, board([gated])),
   'GET /api/board/feature/P-ENG-12': reply(200, panel),
@@ -131,12 +131,40 @@ test('Open in Jitera chat opens the chat link the service gives, in a new tab', 
   expect(within(dialog).getByRole('link', { name: 'Open in Linear' }).getAttribute('rel')).toBe('noopener noreferrer');
 });
 
-test('a feature without a folder still links a new chat', async () => {
-  const fresh = 'https://studio.jitera.app/p/core/chat?a=agent-1';
-  routeFetch(routes({ 'GET /api/board/feature/P-ENG-12': reply(200, { ...panel, folder: null, chatUrl: fresh }) }));
+test('a feature without a folder gets one first, then its chat opens and the panel reloads', async () => {
+  const open = vi.fn();
+  vi.stubGlobal('open', open);
+  const idea = card({ key: 'zz9', slugId: 'zz9', id: null, name: 'Export to CSV', stage: 'Intent', notStarted: true });
+  const folderChat = 'https://studio.jitera.app/p/core/docs/%2FFlow%2FExport%20to%20CSV?a=agent-1';
+  const f = routeFetch(routes({
+    'GET /api/board/feature/zz9': [
+      reply(200, { ...panel, card: idea, folder: null, chatUrl: 'https://studio.jitera.app/p/core/chat?a=agent-1' }),
+      reply(200, { ...panel, card: { ...idea, id: 'zz9', notStarted: false }, folder: 'documents/Flow/Export to CSV/', chatUrl: folderChat }),
+    ],
+    'POST /api/board/feature/zz9/start': reply(200, { folder: 'documents/Flow/Export to CSV', chatUrl: folderChat }),
+  }));
+  renderAt('/f/zz9');
+  const dialog = await screen.findByRole('dialog', { name: 'Export to CSV' });
+  expect(within(dialog).queryByRole('link', { name: 'Open in Jitera chat' })).toBeNull();
+  await userEvent.setup().click(await within(dialog).findByRole('button', { name: 'Open in Jitera chat' }));
+  expect(open).toHaveBeenCalledWith(folderChat, '_blank', 'noopener,noreferrer');
+  expect((await within(dialog).findByRole('link', { name: 'Open in Jitera chat' })).getAttribute('href')).toBe(folderChat);
+  expect(callsTo(f, 'POST', '/api/board/feature/zz9/start')).toHaveLength(1);
+  expect(within(dialog).queryByText('zz9')).toBeNull();
+});
+
+test('a folder that could not be made says so and opens nothing', async () => {
+  const open = vi.fn();
+  vi.stubGlobal('open', open);
+  routeFetch(routes({
+    'GET /api/board/feature/P-ENG-12': reply(200, { ...panel, folder: null, chatUrl: 'https://studio.jitera.app/p/core/chat?a=agent-1' }),
+    'POST /api/board/feature/P-ENG-12/start': reply(502, { error: 'unavailable', message: 'Linear or Jitera did not answer. Try again.' }),
+  }));
   renderAt('/f/P-ENG-12');
   const dialog = await screen.findByRole('dialog', { name: 'P-ENG-12 Search filters' });
-  expect((await within(dialog).findByRole('link', { name: 'Open in Jitera chat' })).getAttribute('href')).toBe(fresh);
+  await userEvent.setup().click(await within(dialog).findByRole('button', { name: 'Open in Jitera chat' }));
+  expect((await within(dialog).findByRole('alert')).textContent).toBe('Linear or Jitera did not answer. Try again.');
+  expect(open).not.toHaveBeenCalled();
 });
 
 test('the panel shows the notice when Jitera could not be read', async () => {

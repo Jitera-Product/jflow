@@ -2,18 +2,23 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { appendLog } from '../status/appendLog.js';
 import { day } from './day.js';
+import { folderNameFor } from './folderNameFor.js';
 import { loadFeature } from './loadFeature.js';
 import type { Deps, Feature } from './types.js';
 
-export async function startFeature(deps: Deps, ref: string, by: string): Promise<Feature> {
+export async function startFeature(deps: Deps, ref: string, by: string, problem?: string): Promise<Feature> {
   const f = await loadFeature(deps, ref);
   if (f.folder && f.status !== null) return f;
-  const folder = f.folder ?? `${deps.config.flowFolder}/${f.identifier} ${f.name.replaceAll('/', '-')}`;
+  const flow = deps.config.flowFolder;
+  const folder = f.folder ?? `${flow}/${folderNameFor(await deps.docs.list(flow), f.name, f.slugId)}`;
   const fill = (file: string) => readFileSync(join(deps.config.templatesDir, file), 'utf8')
-    .replaceAll('<PROJECT-ID>', f.identifier).replaceAll('<Project name>', f.name).replaceAll('<project URL>', f.url);
+    .replaceAll('<Project name>', f.name).replaceAll('<project URL>', f.url);
   const status = appendLog(fill('0-status.md'), `${day(deps)} - Intent - ${by} - folder created`);
   await deps.docs.create(`${folder}/0-status.md`, status);
-  if (!f.files.includes('1-intent.md')) await deps.docs.create(`${folder}/1-intent.md`, fill('1-intent.md'));
+  if (!f.files.includes('1-intent.md')) {
+    const intent = fill('1-intent.md');
+    await deps.docs.create(`${folder}/1-intent.md`, problem?.trim() ? intent.replace(/^\*\*Problem\.\*\*.*$/m, () => `**Problem.** ${problem.trim()}`) : intent);
+  }
   let flowLabel = f.flowLabel;
   if (!flowLabel) {
     flowLabel = 'flow:intent';

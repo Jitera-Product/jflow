@@ -8,4 +8,5 @@ import type { PersonalSettingsStore } from '../personal/types.js';
 import type { LiveSettings } from '../settings/types.js';
 
 export type Deps = { config: Config; settings: LiveSettings; chats: LiveChatTokens; featureChats: FeatureChatStore; activity: FeatureActivityStore; personal: PersonalSettingsStore; docs: Documents; tracker: Tracker; now: () => Date };
-export type Feature = TrackerProject & { folder: string | null; files: string[]; status: string | null };
+// identifier is the feature key: the P-ID of an old "<ID> <name>/" folder, else the Linear slugId
+export type Feature = TrackerProject & { identifier: string; folder: string | null; files: string[]; status: string | null };

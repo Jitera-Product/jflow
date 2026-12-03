@@ -3,7 +3,7 @@ import { listFlowProjects } from '../linear/listFlowProjects.js';
 import { readChecks } from '../qa/readChecks.js';
 import type { QaCheck } from '../qa/types.js';
 import { withGithub } from '../work/withGithub.js';
-import { folderIdOf } from './folderIdOf.js';
+import { keyOfFolder } from './keyOfFolder.js';
 import { mapLimit } from './mapLimit.js';
 import { readStatusFile } from './readStatusFile.js';
 import { slugOfStatus } from './slugOfStatus.js';
@@ -21,24 +21,21 @@ export async function loadStageBoard(deps: Deps, fetchFn: typeof fetch, teams: s
     deps.docs.list(flow).catch(() => null),
   ]);
   const stageOf = new Map(projects.map((p) => [p.slugId, stageOfLabel(p.flowLabel)]));
-  const folders = (entries ?? []).flatMap((entry) => {
-    const id = folderIdOf(entry);
-    return id ? [{ id, entry }] : [];
-  });
-  const read = await mapLimit(folders, 8, async ({ id, entry }) => {
+  const folders = (entries ?? []).filter((entry) => entry.endsWith('/'));
+  const read = await mapLimit(folders, 8, async (entry) => {
     const md = await deps.docs.read(`${flow}/${entry}0-status.md`).catch(() => null);
     const slug = md === null ? null : slugOfStatus(md);
     const file = md === null ? null : readStatusFile(md);
     const stage = file?.stage ?? (slug ? stageOf.get(slug) : null);
     const verify = stage === 'Verify' ? await deps.docs.read(`${flow}/${entry}4-verification.md`).catch(() => null) : null;
-    return { id, file, slug, stage, verify };
+    return { id: slug && keyOfFolder(entry, slug), file, slug, stage, verify };
   });
   const files = new Map<string, StatusFile | null>();
   const ids = new Map<string, string>();
   const checks = new Map<string, QaCheck[]>();
   const github: Array<StatusFile> = [];
   for (const { id, file, slug, stage, verify } of read) {
-    if (!slug || !file || ids.has(slug)) continue;
+    if (!slug || !id || !file || ids.has(slug)) continue;
     ids.set(slug, id);
     files.set(slug, file);
     if (verify) checks.set(slug, readChecks(verify));

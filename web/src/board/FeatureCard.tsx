@@ -10,6 +10,7 @@ import { progressOf } from './progressOf';
 import { StageChip } from './StageChip';
 import { StatusChip } from './StatusChip';
 import { statusChipOf } from './statusChipOf';
+import { shownIdOf } from './shownIdOf';
 
 // at: when the board was read, for the stuck days
 export function FeatureCard({ card, at }: { card: BoardCard; at: string }) {
@@ -27,7 +28,7 @@ export function FeatureCard({ card, at }: { card: BoardCard; at: string }) {
       )}
     >
       <div className="flex items-center gap-2 text-xs">
-        {card.id ? <span className="text-muted-foreground font-mono">{card.id}</span> : card.notStarted && <span className="text-muted-foreground">{`Not started in jflow · ${card.linearStatus}`}</span>}
+        {shownIdOf(card) ? <span className="text-muted-foreground font-mono">{shownIdOf(card)}</span> : card.notStarted && <span className="text-muted-foreground">{`Not started in jflow · ${card.linearStatus}`}</span>}
         <StageChip stage={card.stage} className="ml-auto" />
       </div>
       <span className="text-[15px] font-semibold wrap-anywhere">{card.name}</span>

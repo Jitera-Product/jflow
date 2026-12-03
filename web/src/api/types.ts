@@ -125,4 +125,5 @@ export type IdeaOwners = { owners: Array<{ id: string; name: string; email: stri
 
 export type IdeaInput = { title: string; problem: string; audience: string; team: string; ownerId: string }; // ownerId '' = pick later
 
-export type CreatedIdea = { uuid: string; slugId: string; url: string; chatUrl: string | null };
+export type CreatedIdea = { uuid: string; slugId: string; url: string; folder: string | null; chatUrl: string | null };
+export type StartedFeature = { folder: string; chatUrl: string | null };

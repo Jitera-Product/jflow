@@ -17,7 +17,7 @@ With the jflow tools (see "With the jflow service" in the conventions), use `sta
 ## Steps
 
 1. Read the Linear project: name, description, documents, issues, comments.
-2. Find the flow folder `documents/Flow/<PROJECT-ID> <Project name>/`. If it does not exist,
+2. Find the flow folder (see "Jitera folder" in the conventions for its name). If it does not exist,
    create it with `0-status.md` and `1-intent.md` from `templates/`, and add a link to the folder at
    the top of the Linear project description (read the description first, keep the rest).
 3. Fill `1-intent.md` from what the project already says. The project description is often

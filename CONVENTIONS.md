@@ -20,7 +20,7 @@ folder and goes straight to build (see `skills/quick/SKILL.md`).
   the Jitera project for flow documents (setting, default "Flow"), one file per stage:
 
   ```
-  documents/Flow/<PROJECT-ID> <Project name>/
+  documents/Flow/<Project name>/
     0-status.md         status table of all stages + log
     1-intent.md
     2-spec.md
@@ -37,9 +37,14 @@ folder and goes straight to build (see `skills/quick/SKILL.md`).
   Numbers give the reading order. The TDR, when needed, lives with the other TDRs and is
   linked from `2-spec.md`.
 
-  `<PROJECT-ID>` is the Linear project ID, for example `P-ENG-12`. Read and write the files
-  with the Jitera MCP tools (`resource_read`, `resource_write`). Templates for every file are
-  in `templates/` next to this file. The Linear project description holds a link to the folder.
+  The folder is named by the Linear project name, with `/` replaced by `-`. When another
+  project already has a folder with that name, add the project slug (the last part of its
+  Linear URL): `<Project name> <slug>/`. The `URL:` line at the top of `0-status.md` links the
+  folder to its project, so find a folder by that line, not by its name. Older folders are
+  named `<PROJECT-ID> <Project name>/` and keep that name; older files say `Linear:` instead
+  of `URL:`. Read and write the files with the Jitera MCP tools (`resource_read`,
+  `resource_write`). Templates for every file are in `templates/` next to this file. The
+  Linear project description holds a link to the folder.
 - **Repos** - code, `CLAUDE.md`, repo skills, hooks. Unchanged by this plugin.
 - **Model and memory** - if the team sets a model route (setting), every session uses it, so
   all sessions share the same team context.
@@ -93,7 +98,7 @@ and labels:
 - Never say a gate is approved until `read_feature` shows the label moved.
 - `0-status.md` is updated by the tools. After a stage run, call `log_stage` instead of editing it.
   In the stage skills, "update `0-status.md`" means `log_stage` and "set the project label" means `set_stage`.
-- The project is named by its Linear project ID, like `P-CORE-396`. The tools do not take a URL.
+- Name the project by its Linear project ID (like `P-CORE-396`), its slug or its Linear URL.
 
 ## When a TDR is needed
 

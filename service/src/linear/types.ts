@@ -1,5 +1,6 @@
+// projectId is the P-ID when the project was asked for by it: the Linear API does not return it
 export type TrackerProject = {
-  id: string; identifier: string; name: string; url: string;
+  id: string; slugId: string; projectId: string | null; name: string; url: string;
   teams: string[];
   lead: { name: string; email: string } | null;
   flowLabel: string | null;
@@ -11,7 +12,7 @@ export interface Tracker {
 
 export type Label = { id: string; name: string };
 export type ProjectData = {
-  id: string; name: string; url: string;
+  id: string; slugId: string; name: string; url: string;
   lead: { name: string; email: string } | null;
   teams: { nodes: Array<{ key: string }> };
   labels: { nodes: Label[] };

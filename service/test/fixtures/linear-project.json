@@ -3,6 +3,7 @@
   "data": {
     "project": {
       "id": "9b6a0c52-4f3e-4d57-8a41-2f0c7e1d5a10",
+      "slugId": "abc123def456",
       "name": "Export audit log",
       "url": "https://linear.app/jitera/project/export-audit-log-abc123def456",
       "lead": { "name": "Mika", "email": "Mika@Jitera.com" },

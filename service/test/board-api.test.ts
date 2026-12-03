@@ -304,6 +304,13 @@ describe('/api/board/feature', () => {
     expect(byId.status).toBe(502);
     expect(await byId.text()).not.toMatch(/DOCS-TOKEN/);
   });
+  it('a folder named by the project joins its card by the URL: line and is keyed by the slug', async () => {
+    await docs.create('documents/Flow/N s2/0-status.md', STATUS.replace('Linear: https://linear.app/x/project/export-s1', 'URL: https://linear.app/x/project/n-s2'));
+    const card = cards(await (await get('/api/board')).json()).find((c) => c.slugId === 's2');
+    expect(card).toMatchObject({ key: 's2', id: 's2', notStarted: false, stage: 'Spec' });
+    const p = await (await get('/api/board/feature/s2')).json();
+    expect(p).toMatchObject({ card: { key: 's2' }, folder: 'documents/Flow/N s2/', files: ['0-status.md'] });
+  });
   it('shows a not started project by slugId', async () => {
     const p = await (await get('/api/board/feature/s2')).json();
     expect(p).toMatchObject({ card: { key: 's2', notStarted: true }, stages: [], log: [], gate: null, files: [], folder: null, notice: null });

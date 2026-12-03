@@ -21,6 +21,7 @@ import { verifyAccess } from '../src/http/verifyAccess.js';
 import { createHttpServer } from '../src/http/createHttpServer.js';
 import { flowLabels } from '../src/linear/flowLabels.js';
 import type { TrackerProject } from '../src/linear/types.js';
+import { fakeTracker } from './fakeTracker.js';
 import { memorySettingsStore } from '../src/settings/memorySettingsStore.js';
 import type { LegacySettings, LiveSettings } from '../src/settings/types.js';
 import { openSettings } from '../src/settings/openSettings.js';
@@ -47,23 +48,13 @@ const ENGINEERS = ['mika@jitera.com', 'ken@jitera.com'];
 let settings: LiveSettings;
 
 const PROJECT: TrackerProject = {
-  id: 'uuid-12', identifier: 'P-ENG-12', name: 'Export', url: 'https://linear.app/x/project/export-abc',
+  id: 'uuid-12', slugId: 'abc', projectId: 'P-ENG-12', name: 'Export', url: 'https://linear.app/x/project/export-abc',
   teams: ['ENG'], lead: { name: 'Mika', email: 'mika@jitera.com' }, flowLabel: 'flow:spec-review',
 };
 
-function fakeTracker(project: TrackerProject) {
-  const t = {
-    labels: project.flowLabel ? [project.flowLabel] : ([] as string[]),
-    async getProject(ref: string) {
-      return ref.toUpperCase() === project.identifier ? { ...project, flowLabel: t.labels[0] ?? null } : null;
-    },
-    async setFlowLabel(_id: string, label: string) { t.labels = [label]; },
-  };
-  return t;
-}
 
 const statusMd = readFileSync(`${TEMPLATES}/0-status.md`, 'utf8')
-  .replaceAll('<PROJECT-ID>', 'P-ENG-12').replaceAll('<Project name>', 'Export').replaceAll('<project URL>', PROJECT.url);
+  .replaceAll('<Project name>', 'Export').replaceAll('<project URL>', PROJECT.url);
 
 const linearHasAllLabels = (async () =>
   new Response(JSON.stringify({ data: { projectLabels: { nodes: flowLabels().map((name) => ({ name })) } } }))) as unknown as typeof fetch;

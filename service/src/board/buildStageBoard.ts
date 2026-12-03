@@ -25,7 +25,7 @@ export function buildStageBoard(
     const id = input.ids.get(p.slugId) ?? null;
     const c = cardOf(p, stage, file, id, input.viewer, now, {
       checks: input.checksBySlug?.get(p.slugId) ?? [],
-      active: !!id && !!input.active?.has(id.toUpperCase()),
+      active: !!id && !!input.active?.has(id),
     });
     if (stage === 'Done' && c.days > DONE_KEEP_DAYS && !input.older) continue;
     if (input.mine && !c.waitingForMe) continue;

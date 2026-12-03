@@ -25,16 +25,25 @@ it('reads lead, teams and the one flow label', async () => {
   const bodies: Body[] = [];
   const p = await linearTracker('k', fakeFetch({ FlowProject: FIXTURE }, bodies)).getProject('p-core-396');
   expect(p).toMatchObject({
-    identifier: 'P-CORE-396', teams: ['ENG'], flowLabel: 'flow:spec-review', lead: { name: 'Mika', email: 'mika@jitera.com' },
+    projectId: 'P-CORE-396', slugId: 'abc123def456', teams: ['ENG'], flowLabel: 'flow:spec-review', lead: { name: 'Mika', email: 'mika@jitera.com' },
   });
   expect(bodies[0]!.variables).toEqual({ id: 'p-core-396' });
 });
 
-it('a URL ref returns null without a request', async () => {
+it('finds a project by slugId or Linear URL, with no project ID', async () => {
+  const bodies: Body[] = [];
+  const bySlug = { data: { projects: { nodes: [FIXTURE.data.project] } } };
+  const t = linearTracker('k', fakeFetch({ FlowProjectBySlug: bySlug }, bodies));
+  expect(await t.getProject('abc123def456')).toMatchObject({ projectId: null, slugId: 'abc123def456', name: 'Export audit log' });
+  expect(await t.getProject(' https://linear.app/x/project/export-audit-log-abc123def456/overview ')).toMatchObject({ slugId: 'abc123def456' });
+  expect(bodies.map((b) => b.variables)).toEqual([{ slug: 'abc123def456' }, { slug: 'abc123def456' }]);
+  expect(await linearTracker('k', fakeFetch({ FlowProjectBySlug: { data: { projects: { nodes: [] } } } })).getProject('abc123')).toBeNull();
+});
+
+it('anything else returns null without a request', async () => {
   const bodies: Body[] = [];
   const t = linearTracker('k', fakeFetch({}, bodies));
-  expect(await t.getProject('https://linear.app/x/project/export-audit-log-abc123')).toBeNull();
-  expect(await t.getProject('abc123def456')).toBeNull();
+  for (const ref of ['', 'Export audit log', 'P-CORE', 'https://example.com/x']) expect(await t.getProject(ref)).toBeNull();
   expect(bodies).toEqual([]);
 });
 

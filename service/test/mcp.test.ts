@@ -15,6 +15,7 @@ import { liveDocuments } from '../src/documents/liveDocuments.js';
 import type { Deps } from '../src/feature/types.js';
 import { liveTracker } from '../src/linear/liveTracker.js';
 import type { TrackerProject } from '../src/linear/types.js';
+import { fakeTracker } from './fakeTracker.js';
 import { buildMcpServer } from '../src/mcp/buildMcpServer.js';
 import { memorySettingsStore } from '../src/settings/memorySettingsStore.js';
 import { openSettings } from '../src/settings/openSettings.js';
@@ -34,23 +35,13 @@ await settings.save({ docsUrl: '', tdrFolder: '', teams: ['ENG'], engineers: ENG
 const chats = await openChatTokens(memoryChatTokenStore(), 'k'.repeat(32), [], NOW);
 
 const PROJECT: TrackerProject = {
-  id: 'uuid-12', identifier: 'P-ENG-12', name: 'Export', url: 'https://linear.app/x/project/export-abc',
+  id: 'uuid-12', slugId: 'abc', projectId: 'P-ENG-12', name: 'Export', url: 'https://linear.app/x/project/export-abc',
   teams: ['ENG'], lead: { name: 'Mika', email: 'mika@jitera.com' }, flowLabel: 'flow:spec-review',
 };
 
-function fakeTracker(project: TrackerProject) {
-  const t = {
-    labels: project.flowLabel ? [project.flowLabel] : ([] as string[]),
-    async getProject(ref: string) {
-      return ref.toUpperCase() === project.identifier ? { ...project, flowLabel: t.labels[0] ?? null } : null;
-    },
-    async setFlowLabel(_id: string, label: string) { t.labels = [label]; },
-  };
-  return t;
-}
 
 const statusMd = readFileSync(`${TEMPLATES}/0-status.md`, 'utf8')
-  .replaceAll('<PROJECT-ID>', 'P-ENG-12').replaceAll('<Project name>', 'Export').replaceAll('<project URL>', PROJECT.url);
+  .replaceAll('<Project name>', 'Export').replaceAll('<project URL>', PROJECT.url);
 
 let docs: Documents;
 let featureChats: ReturnType<typeof memoryFeatureChatStore>;
@@ -93,10 +84,12 @@ describe('mcp tools', () => {
     expect(f.gates[0]).not.toHaveProperty('sig');
   });
   it('start_feature creates the folder', async () => {
-    await setup({ ...PROJECT, identifier: 'P-ENG-13', name: 'Import', flowLabel: null });
-    const f = json(await call('start_feature', { project: 'P-ENG-13' }));
-    expect(f.folder).toBe('documents/Flow/P-ENG-13 Import');
-    expect(await docs.read('documents/Flow/P-ENG-13 Import/0-status.md')).toContain('Flow agent (test) - folder created');
+    await setup({ ...PROJECT, projectId: 'P-ENG-13', slugId: 'def', url: 'https://linear.app/x/project/import-def', name: 'Import', flowLabel: null });
+    const f = json(await inChat('start_feature', { project: 'P-ENG-13' }));
+    expect(f).toMatchObject({ folder: 'documents/Flow/Import', identifier: 'def' });
+    expect(await docs.read('documents/Flow/Import/0-status.md')).toContain('Flow agent (test) - folder created');
+    expect(await featureChats.get('def')).toBe(CHAT);
+    expect(await activity.since(new Date(0))).toContain('def');
   });
   it('read_file reads and reports a missing file', async () => {
     expect(json(await call('read_file', { file: '2-spec.md' }))).toEqual({ file: '2-spec.md', content: SPEC_DONE });
@@ -126,7 +119,7 @@ describe('mcp tools', () => {
     }
   });
   it('no folder gives no_folder', async () => {
-    await setup({ ...PROJECT, identifier: 'P-ENG-13', name: 'Import', flowLabel: null });
+    await setup({ ...PROJECT, projectId: 'P-ENG-13', slugId: 'def', url: 'https://linear.app/x/project/import-def', name: 'Import', flowLabel: null });
     const r = await call('read_file', { project: 'P-ENG-13', file: '1-intent.md' });
     expect(r.isError).toBe(true);
     expect(r.content[0]!.text).toMatch(/^no_folder: /);

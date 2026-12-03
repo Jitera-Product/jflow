@@ -6,7 +6,6 @@ import { folderNameFor } from './folderNameFor.js';
 import { loadFeature } from './loadFeature.js';
 import type { Deps, Feature } from './types.js';
 
-// problem, when given, replaces the template's Problem line in 1-intent.md
 export async function startFeature(deps: Deps, ref: string, by: string, problem?: string): Promise<Feature> {
   const f = await loadFeature(deps, ref);
   if (f.folder && f.status !== null) return f;

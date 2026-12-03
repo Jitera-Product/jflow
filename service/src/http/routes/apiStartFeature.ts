@@ -8,7 +8,6 @@ import { readProjectAbout } from '../../linear/readProjectAbout.js';
 import { json } from '../json.js';
 import type { HttpContext } from '../types.js';
 
-// "Open in Jitera chat" on a feature with no folder: make the folder from the Linear description first
 export async function apiStartFeature(ctx: HttpContext, res: ServerResponse, email: string, key: string) {
   const { deps } = ctx;
   const s = deps.settings.get();

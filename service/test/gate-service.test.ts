@@ -275,7 +275,7 @@ describe('gates', () => {
         const md = (await inner.read(STATUS))!;
         const row = readGates(md)[0]!;
         const changed = { ...row, approvals: [{ role: 'owner' as const, email: 'other@jitera.com' }] };
-        await inner.update(STATUS, upsertGate(md, { ...changed, sig: signRow(settings.get().gateSecret, 'P-ENG-12', changed) }));
+        await inner.update(STATUS, md, upsertGate(md, { ...changed, sig: signRow(settings.get().gateSecret, 'P-ENG-12', changed) }));
       }
       return inner.read(path);
     } } };
@@ -286,7 +286,7 @@ describe('gates', () => {
     const g = await openGate(deps, 'P-ENG-12', 'flow:tdr', ORIGIN);
     const md = (await docs.read(STATUS))!;
     const row = readGates(md)[0]!;
-    await docs.update(STATUS, upsertGate(md, { ...row, approvals: [{ role: 'owner', email: 'mika@jitera.com' }] }));
+    await docs.update(STATUS, md, upsertGate(md, { ...row, approvals: [{ role: 'owner', email: 'mika@jitera.com' }] }));
     await expect(decide(g.gate, 'ken@jitera.com')).rejects.toMatchObject({ code: 'invalid' });
     expect(tracker.labels).toEqual(['flow:spec-review']);
   });

@@ -35,7 +35,8 @@ export async function openGate(deps: Deps, ref: string, to: string, origin: stri
     throw new GateError('not_ready', 'The spec says a TDR is needed. Open the gate to flow:tdr.');
   }
 
-  let md = (await deps.docs.read(path)) ?? '';
+  const read = (await deps.docs.read(path)) ?? '';
+  let md = read;
   const url = (id: string) => `${origin}/gate/${f.identifier}/${id}`;
   const open = readGates(md).filter((r) => r.status === 'open' && rowIsValid(gateSecret, f.identifier, r));
   const same = open.find((r) => r.from === from && r.to === to);
@@ -46,6 +47,6 @@ export async function openGate(deps: Deps, ref: string, to: string, origin: stri
     id: newGateId(), from, to, roles: rolesFor(from, to), opened: deps.now().toISOString(),
     status: 'open', approvals: [], decidedBy: '', sig: '',
   });
-  await deps.docs.update(path, upsertGate(md, row));
+  await deps.docs.update(path, read, upsertGate(md, row));
   return { project: f.identifier, gate: row.id, url: url(row.id), from, to, roles: row.roles };
 }

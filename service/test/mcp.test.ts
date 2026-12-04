@@ -182,10 +182,13 @@ describe('mcp tools', () => {
     const base = tracker.setFlowLabel;
     tracker.setFlowLabel = async (id, label) => {
       await base(id, label);
-      await inner.update(STATUS, (await inner.read(STATUS))! + '\n<!-- edited meanwhile -->\n');
+      const now = (await inner.read(STATUS))!;
+      await inner.update(STATUS, now, `<!-- edited meanwhile -->\n${now}`);
     };
     await call('set_stage', { to: 'flow:spec-review' });
-    expect(await docs.read(STATUS)).toContain('edited meanwhile');
+    const md = (await docs.read(STATUS))!;
+    expect(md).toContain('edited meanwhile');
+    expect(md).toContain('stage set to flow:spec-review');
   });
   it('read_settings returns the team settings, with no Linear key set', async () => {
     const s = await openSettings(memorySettingsStore(), 'k'.repeat(32), { engineers: ENGINEERS }, NOW);

@@ -18,8 +18,8 @@ export function registerWriteFile(server: McpServer, deps: Deps) {
     if (!STAGE_FILES.includes(file)) throw new Refusal(`write_file: ${file} is not a stage file`);
     const f = await loadFeature(deps, project);
     const path = `${folderOf(f)}/${file}`;
-    const exists = file === UI_FILE ? (await deps.docs.read(path)) !== null : f.files.includes(file);
-    await (exists ? deps.docs.update(path, content) : deps.docs.create(path, content));
-    return { file, created: !exists };
+    const before = file === UI_FILE || f.files.includes(file) ? await deps.docs.read(path) : null;
+    await (before !== null ? deps.docs.update(path, before, content) : deps.docs.create(path, content));
+    return { file, created: before === null };
   })));
 }

@@ -228,7 +228,7 @@ describe('GET /api/gate', () => {
   it('a row with a bad signature gives the reason and no decision', async () => {
     const md = (await docs.read(STATUS))!;
     const row = readGates(md)[0]!;
-    await docs.update(STATUS, upsertGate(md, { ...row, roles: ['engineer'] }));
+    await docs.update(STATUS, md, upsertGate(md, { ...row, roles: ['engineer'] }));
     const body = await (await get(apiGatePath(), await as('ken@jitera.com'))).json();
     expect(body).toMatchObject({ canDecide: false, reason: 'This gate was changed by hand. Open a new one.' });
   });

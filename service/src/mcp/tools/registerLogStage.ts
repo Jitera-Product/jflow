@@ -21,7 +21,7 @@ export function registerLogStage(server: McpServer, deps: Deps, by: string) {
     const { path } = statusOf(await loadFeature(deps, project));
     const date = day(deps);
     const md = (await deps.docs.read(path)) ?? '';
-    await deps.docs.update(path, appendLog(setStage(md, stage, status, date, by), `${date} - ${stage} - ${by} - ${note}`));
+    await deps.docs.update(path, md, appendLog(setStage(md, stage, status, date, by), `${date} - ${stage} - ${by} - ${note}`));
     return { ok: true };
   })));
 }

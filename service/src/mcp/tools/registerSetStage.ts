@@ -28,11 +28,12 @@ export function registerSetStage(server: McpServer, deps: Deps, by: string) {
     const date = day(deps);
     await deps.tracker.setFlowLabel(f.id, to);
 
-    let md = (await deps.docs.read(path)) ?? '';
+    const read = (await deps.docs.read(path)) ?? '';
+    let md = read;
     if (from) md = setStage(md, stageOf(from), 'done', date, by);
     md = setStage(md, stageOf(to), 'in progress', date, by);
     md = appendLog(md, `${date} - ${stageOf(to)} - ${by} - stage set to ${to}`);
-    await deps.docs.update(path, md);
+    await deps.docs.update(path, read, md);
     return { from, to };
   })));
 }

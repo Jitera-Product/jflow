@@ -1,3 +1,4 @@
+import { editsOf } from './editsOf.js';
 import type { Documents } from './types.js';
 
 export function memoryDocuments(files: Record<string, string> = {}): Documents {
@@ -21,9 +22,16 @@ export function memoryDocuments(files: Record<string, string> = {}): Documents {
       if (store.has(path)) throw new Error(`documents: ${path} already exists`);
       store.set(path, content);
     },
-    async update(path, content) {
-      if (!store.has(path)) throw new Error(`documents: ${path} does not exist`);
-      store.set(path, content);
+    // like Boost: each edit must match exactly one place in the file as it is now
+    async update(path, before, after) {
+      let text = store.get(path);
+      if (text === undefined) throw new Error(`documents: ${path} does not exist`);
+      if (before.trim() === '') return void store.set(path, after);
+      for (const e of editsOf(before, after)) {
+        if (text.split(e.old_string).length !== 2) throw new Error(`documents: ${path} changed: an edit does not match one place`);
+        text = text.replace(e.old_string, () => e.new_string);
+      }
+      store.set(path, text);
     },
   };
 }

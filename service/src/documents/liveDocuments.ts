@@ -28,6 +28,6 @@ export function liveDocuments(settings: LiveSettings, base: Config['documents'],
     async read(path) { return current().read(path); },
     async list(path) { return current().list(path); },
     async create(path, content) { return current().create(path, content); },
-    async update(path, content) { return current().update(path, content); },
+    async update(path, before, after) { return current().update(path, before, after); },
   };
 }

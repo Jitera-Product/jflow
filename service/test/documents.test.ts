@@ -40,17 +40,30 @@ const page = (lines: string[], from: number, to: number, total: number) =>
 const LINES = Array.from({ length: 400 }, (_, i) => `line ${i + 1}`);
 
 describe('mcpDocuments', () => {
-  it('the default update replaces the whole document with force_replace, as Boost requires', async () => {
+  it('an update sends only the changed lines as edits; nothing changed sends nothing', async () => {
     const calls: Call[] = [];
-    await mcpDocuments({ ...CONN, verbs: DEFAULT_VERBS }, fakeClient(calls, 'Updated document at a.md')).update('a.md', 'x');
-    expect(calls[0]!.arguments).toEqual({ path: 'a.md', content: 'x', operation: 'update', force_replace: true });
+    const docs = mcpDocuments({ ...CONN, verbs: DEFAULT_VERBS }, fakeClient(calls, 'Updated document at documents/Flow/P-ENG-12 X/2-spec.md'));
+    await docs.update('documents/Flow/P-ENG-12 X/2-spec.md', '# Spec\n\nA $& {path}\n\nB\n', '# Spec\n\nA $& {path}\n\nB2\n');
+    await docs.update('documents/Flow/P-ENG-12 X/2-spec.md', 'same', 'same');
+    expect(calls).toEqual([{ name: 'resource_write', arguments: {
+      path: 'documents/Flow/P-ENG-12 X/2-spec.md', operation: 'update', edits: [{ old_string: 'B', new_string: 'B2' }],
+    } }]);
+  });
+  it('an empty document gets the whole content, as it has no line to anchor an edit on', async () => {
+    const calls: Call[] = [];
+    await mcpDocuments({ ...CONN, verbs: DEFAULT_VERBS }, fakeClient(calls, 'Updated document at a.md')).update('a.md', '', '# A\n');
+    expect(calls[0]!.arguments).toEqual({ path: 'a.md', operation: 'update', content: '# A\n' });
+  });
+  it('a refused write throws: Boost says "Nothing was written" as plain text', async () => {
+    const refused = 'Nothing was written: edit 1 of 1 did not match the current document.';
+    await expect(mcpDocuments(CONN, fakeClient([], refused)).update('a.md', 'x', 'y')).rejects.toThrow(refused);
   });
   it('maps verbs to tool calls with the path and content filled in', async () => {
     const calls: Call[] = [];
-    const docs = mcpDocuments(CONN, fakeClient(calls, 'Updated document at documents/Flow/P-ENG-12 X/2-spec.md'));
-    await docs.update('documents/Flow/P-ENG-12 X/2-spec.md', '# Spec $& {path}');
+    const docs = mcpDocuments(CONN, fakeClient(calls, 'Created document at documents/Flow/P-ENG-12 X/2-spec.md'));
+    await docs.create('documents/Flow/P-ENG-12 X/2-spec.md', '# Spec $& {path}');
     expect(calls).toEqual([
-      { name: 'resource_write', arguments: { path: 'documents/Flow/P-ENG-12 X/2-spec.md', content: '# Spec $& {path}', operation: 'update' } },
+      { name: 'resource_write', arguments: { path: 'documents/Flow/P-ENG-12 X/2-spec.md', content: '# Spec $& {path}', operation: 'create' } },
     ]);
   });
 
@@ -102,7 +115,7 @@ describe('mcpDocuments', () => {
 
   it('throws on an isError result and on a plain Error text from a write', async () => {
     await expect(mcpDocuments(CONN, fakeClient([], 'boom', true)).read('a.md')).rejects.toThrow('documents: resource_read: boom');
-    await expect(mcpDocuments(CONN, fakeClient([], 'Error: No document found at a.md. Provide uuid or correct path.')).update('a.md', 'x')).rejects.toThrow(
+    await expect(mcpDocuments(CONN, fakeClient([], 'Error: No document found at a.md. Provide uuid or correct path.')).update('a.md', 'x', 'y')).rejects.toThrow(
       'documents: resource_write: Error: No document found',
     );
   });
@@ -126,9 +139,10 @@ describe('memoryDocuments', () => {
     expect(await d.list('documents/Flow/')).toEqual(['P-ENG-12 X/', 'README.md']);
     expect(await d.list('documents/Flow/P-ENG-12 X/')).toEqual(['0-status.md', '2-ui/']);
     await expect(d.create('documents/Flow/README.md', 'x')).rejects.toThrow();
-    await expect(d.update('documents/Flow/new.md', 'x')).rejects.toThrow();
-    await d.create('documents/Flow/new.md', 'n');
-    await d.update('documents/Flow/new.md', 'n2');
-    expect(await d.read('documents/Flow/new.md')).toBe('n2');
+    await expect(d.update('documents/Flow/new.md', 'x', 'y')).rejects.toThrow();
+    await d.create('documents/Flow/new.md', 'a\nb\nc');
+    await d.update('documents/Flow/new.md', 'a\nb\nc', 'a\nB\nc');
+    expect(await d.read('documents/Flow/new.md')).toBe('a\nB\nc');
+    await expect(d.update('documents/Flow/new.md', 'a\nb\nc', 'a\nb2\nc')).rejects.toThrow('changed');
   });
 });

@@ -1,4 +1,4 @@
-export type McpVerb = { tool: string; args: Record<string, string | boolean> }; // string values may hold {path} and {content}
+export type McpVerb = { tool: string; args: Record<string, string> }; // arg values may hold {path} and {content}
 export type DocumentsConnection = {
   kind: 'jitera';
   url: string;

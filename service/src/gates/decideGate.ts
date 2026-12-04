@@ -37,7 +37,7 @@ export async function decideGate(
   }
   if (f.flowLabel !== row.from) {
     const md = await fresh(deps, f, path, row);
-    await deps.docs.update(path, upsertGate(md, seal(deps, f, { ...row, status: 'stale' })));
+    await deps.docs.update(path, md, upsertGate(md, seal(deps, f, { ...row, status: 'stale' })));
     throw new GateError('stale', `The project moved to ${f.flowLabel ?? 'no flow label'} after this gate opened. Open a new one.`);
   }
 
@@ -46,9 +46,10 @@ export async function decideGate(
 
   if (input.decision === 'changes') {
     if (!missing.some((r) => qualifies.includes(r))) throw new GateError('not_allowed', `${who} cannot decide this gate.`);
-    let md = upsertGate(await fresh(deps, f, path, row), seal(deps, f, { ...row, status: 'changes requested', decidedBy: who }));
+    const read = await fresh(deps, f, path, row);
+    let md = upsertGate(read, seal(deps, f, { ...row, status: 'changes requested', decidedBy: who }));
     md = appendLog(md, `${date} - ${stage} changes requested - ${via}`);
-    await deps.docs.update(path, md);
+    await deps.docs.update(path, read, md);
     return { status: 'changes requested', missing };
   }
 
@@ -60,11 +61,13 @@ export async function decideGate(
   const approved = { ...row, approvals: [...row.approvals, { role, email: who }] };
   const still = missingOf(approved);
   if (still.length) {
-    await deps.docs.update(path, upsertGate(await fresh(deps, f, path, row), seal(deps, f, approved)));
+    const read = await fresh(deps, f, path, row);
+    await deps.docs.update(path, read, upsertGate(read, seal(deps, f, approved)));
     return { status: 'open', missing: still };
   }
 
-  let md = await fresh(deps, f, path, row);
+  const read = await fresh(deps, f, path, row);
+  let md = read;
   console.log(JSON.stringify({
     audit: 'gate', project: f.identifier, gate: row.id, from: row.from, to: row.to, email: who, decision: 'approve', channel: input.channel,
   }));
@@ -76,6 +79,6 @@ export async function decideGate(
   md = setStage(md, STAGES[b]!, 'in progress', date, who);
   md = upsertGate(md, seal(deps, f, { ...approved, status: 'approved', decidedBy: who }));
   md = appendLog(md, `${date} - ${stage} approved - ${via}`);
-  await deps.docs.update(path, md);
+  await deps.docs.update(path, read, md);
   return { status: 'approved', missing: [] };
 }

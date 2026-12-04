@@ -24,7 +24,8 @@ export function registerSaveUiHandoff(server: McpServer, deps: Deps) {
     const head = readFileSync(join(deps.config.templatesDir, '2-ui.md'), 'utf8')
       .replaceAll('<Project name>', () => f.name).replaceAll('<handoff link>', () => cell(link));
     const text = `${head.trimEnd()}\n${rows.join('\n')}${rows.length ? '\n' : ''}`;
-    await ((await deps.docs.read(path)) !== null ? deps.docs.update(path, text) : deps.docs.create(path, text));
+    const before = await deps.docs.read(path);
+    await (before !== null ? deps.docs.update(path, before, text) : deps.docs.create(path, text));
     return { file: UI_FILE };
   })));
 }

@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import type { DocumentsConnection } from '../src/config/types.js';
+import { DEFAULT_VERBS } from '../src/config/defaultVerbs.js';
 import { mcpDocuments } from '../src/documents/mcpDocuments.js';
 import { memoryDocuments } from '../src/documents/memoryDocuments.js';
 
@@ -22,7 +23,7 @@ const CONN: DocumentsConnection = {
   },
 };
 
-type Call = { name: string; arguments: Record<string, string> };
+type Call = { name: string; arguments: Record<string, string | boolean> };
 function fakeClient(calls: Call[], reply: string | ((c: Call) => string), isError = false) {
   const client = {
     async callTool(c: Call) {
@@ -39,6 +40,11 @@ const page = (lines: string[], from: number, to: number, total: number) =>
 const LINES = Array.from({ length: 400 }, (_, i) => `line ${i + 1}`);
 
 describe('mcpDocuments', () => {
+  it('the default update replaces the whole document with force_replace, as Boost requires', async () => {
+    const calls: Call[] = [];
+    await mcpDocuments({ ...CONN, verbs: DEFAULT_VERBS }, fakeClient(calls, 'Updated document at a.md')).update('a.md', 'x');
+    expect(calls[0]!.arguments).toEqual({ path: 'a.md', content: 'x', operation: 'update', force_replace: true });
+  });
   it('maps verbs to tool calls with the path and content filled in', async () => {
     const calls: Call[] = [];
     const docs = mcpDocuments(CONN, fakeClient(calls, 'Updated document at documents/Flow/P-ENG-12 X/2-spec.md'));

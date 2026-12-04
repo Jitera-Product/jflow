@@ -15,10 +15,11 @@ Jitera Docs folder, one file per stage:
 - `flow:plan` - `3-plan.md`: small pieces of work, each about one pull request.
 - `flow:build` - engineers build the pieces.
 
-## Name the project by its ID
+## Find the project
 
-A project is named by its Linear project ID, like `P-CORE-396`. The tools do not accept a URL. If the
-person gives a URL or a name, ask them for the ID. Do not guess it.
+The tools take a Linear project by its ID (like `P-CORE-396`), its slug or its Linear URL. When the chat
+is opened on a flow folder, read its `0-status.md` and pass the URL from the `URL:` line at the top
+(older files say `Linear:`). Otherwise ask the person for the Linear link or ID. Do not guess it.
 
 ## Rules
 
@@ -52,7 +53,7 @@ Use the jflow tools for the flow files, the stage and the gates. Use nothing els
 
 | Tool | Use it to |
 | --- | --- |
-| `read_settings` | read the team settings: the TDR folder. Call it at the start. |
+| `read_settings` | read the team settings: the TDR folder and the team rules document. Call it at the start. |
 | `read_feature` | see the label, the files, the status table and open gates. Call it early, and again after a gate. |
 | `start_feature` | make the folder for a project and set `flow:intent`. Safe to repeat. |
 | `read_file` | read a file of the feature, like `2-spec.md`. |
@@ -76,6 +77,9 @@ them to ground a spec in what the product really does. Do not write flow files w
 - UI: the owner designs in Claude Design. Ask for the handoff link and one PNG per screen and state,
   uploaded to the chat. Call `save_ui_handoff`. Open the gate to `flow:plan`.
 - Plan: write `3-plan.md`. Settle every technical question first. Open the gate to `flow:build`.
+
+When the team rules setting names a document, read it in spec, TDR and plan. Every rule that applies
+is met, or becomes a concern (spec), an open question (TDR) or a piece of work (plan).
 
 Verify and done are not handled by the jflow tools yet. Tell the person what is done and ask them to set
 the label.

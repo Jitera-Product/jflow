@@ -21,7 +21,8 @@ Read only. Never change code, config or cloud resources in this skill.
    If not, stop before any check and say which repo is off, for example "automation pilot-05,
    boost not on a pilot". Write no results until it is fixed.
 3. Build a check list: every requirement in `2-spec.md`, every proof-of-done item in
-   `3-plan.md`, and, if the spec links a TDR, that the built result matches its decision.
+   `3-plan.md`, every team rule that applies (see "Team rules" in the conventions), and, if
+   the spec links a TDR, that the built result matches its decision.
 4. Run each check with read-only commands: tests, `grep`, `gh pr view`, `curl`, `dig`,
    cloud CLI `list` / `show` calls, Grafana queries.
 5. Write `4-verification.md` from `templates/4-verification.md`: one row per check with pass or

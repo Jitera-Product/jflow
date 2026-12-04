@@ -9,6 +9,7 @@ export const settingsFormSchema = z.object({
   githubToken: z.string().trim(),
   teams: z.array(z.string()),
   tdrFolder: z.string().trim(),
+  teamRules: z.string().trim(),
   flowAgentUrl: z.string().trim(),
   engineers: z.string().transform((s) => words(s.toLowerCase())),
 });

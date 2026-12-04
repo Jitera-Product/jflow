@@ -23,12 +23,15 @@ With the jflow tools (see "With the jflow service" in the conventions), use `rea
 1. Read the project, `1-intent.md`, and `2-spec.md` if it exists.
 2. Read the affected repos (read only): `CLAUDE.md`, relevant code, and existing TDRs in
    Jitera (the TDR folder setting, default `documents/Technical Design Record (TDR)/`) that touch the same area.
+   Read the team rules document if the setting is set (see "Team rules" in the conventions).
 3. Write `2-spec.md` from `templates/2-spec.md`:
    - Requirements - numbered and testable.
    - Design - one part per repo. Name real files, tables, endpoints.
    - Security and compliance - tenancy and RLS, secrets, encryption and BYOK, audit log,
      anything your compliance regime (for example ISMAP) cares about. Write "none" explicitly if nothing applies.
    - Rollout and rollback - deploy order across repos, feature flags, how to undo.
+   - Team rules - every rule that applies is met in the sections above. Each one that is not
+     met becomes a flagged concern.
    - TDR - go through "When a TDR is needed" in the conventions. Write "Not needed" or
      "Needed for <decision>, because <trigger>". Link existing TDRs in the same area.
    - Flagged concerns - what you are unsure about and who should decide, one numbered item

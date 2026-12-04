@@ -437,7 +437,7 @@ describe('/api/settings', () => {
       settings: {
         docsUrl: 'https://docs.example.com', docsTokenSet: true, linearApiKeySet: true, githubTokenSet: false,
         teams: ['ENG'], engineers: ENGINEERS, updatedBy: MIKA, updatedAt: expect.any(String),
-        tdrFolder: '', flowAgentUrl: '', },
+        tdrFolder: '', teamRules: '', flowAgentUrl: '', },
     });
   });
   it('the view never carries the gate secret', async () => {

@@ -18,6 +18,7 @@ const settingsBody = z.object({
   linearApiKey: secret,
   githubToken: secret,
   tdrFolder: z.string().trim().optional(), // missing = keep the stored value
+  teamRules: z.string().trim().optional(), // missing = keep the stored value
   flowAgentUrl: z.string().trim().optional(), // missing = keep the stored value
 });
 

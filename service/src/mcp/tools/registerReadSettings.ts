@@ -4,9 +4,9 @@ import { run } from '../run.js';
 
 export function registerReadSettings(server: McpServer, deps: Deps) {
   server.registerTool('read_settings', {
-    description: 'Read the team settings: the TDR folder. An empty value means use the CLAUDE.md line or the default.',
+    description: 'Read the team settings: the TDR folder and the team rules document. An empty value means use the CLAUDE.md line or the default.',
   }, () => run(async () => {
-    const { tdrFolder } = deps.settings.get();
-    return { tdrFolder };
+    const { tdrFolder, teamRules } = deps.settings.get();
+    return { tdrFolder, teamRules };
   }));
 }

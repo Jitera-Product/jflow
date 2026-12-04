@@ -113,6 +113,7 @@ project or repo level) with any of these lines:
 ## jflow
 - Jitera project for flow documents: Flow
 - TDR folder: Technical Design Record (TDR)
+- Team rules: <path of a document with the team's rules, for example Team rules.md>
 - Model route: <route name, if your sessions go through a model gateway>
 ```
 

@@ -187,13 +187,13 @@ describe('mcp tools', () => {
     await call('set_stage', { to: 'flow:spec-review' });
     expect(await docs.read(STATUS)).toContain('edited meanwhile');
   });
-  it('read_settings returns the four team settings, with no Linear key set', async () => {
+  it('read_settings returns the team settings, with no Linear key set', async () => {
     const s = await openSettings(memorySettingsStore(), 'k'.repeat(32), { engineers: ENGINEERS }, NOW);
-    await s.save({ docsUrl: '', tdrFolder: 'TDRs', teams: [], engineers: ENGINEERS }, 'mika@jitera.com');
+    await s.save({ docsUrl: '', tdrFolder: 'TDRs', teamRules: 'Team rules.md', teams: [], engineers: ENGINEERS }, 'mika@jitera.com');
     await connect({ config, settings: s, chats, featureChats, activity, personal: memoryPersonalSettingsStore(), docs, tracker, now: NOW });
     const r = await call('read_settings', {});
     expect(r.isError).toBeUndefined();
-    expect(json(r)).toEqual({ tdrFolder: 'TDRs' });
+    expect(json(r)).toEqual({ tdrFolder: 'TDRs', teamRules: 'Team rules.md' });
   });
   it('a tool returns not_configured when settings are empty', async () => {
     const blank = await openSettings(memorySettingsStore(), 'k'.repeat(32), { engineers: ENGINEERS }, NOW);

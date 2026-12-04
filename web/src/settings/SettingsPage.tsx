@@ -28,6 +28,7 @@ const toForm = (s: SettingsView['settings']): SettingsFormInput => ({
   githubToken: '',
   teams: s.teams,
   tdrFolder: s.tdrFolder,
+  teamRules: s.teamRules,
   flowAgentUrl: s.flowAgentUrl,
   engineers: s.engineers.join('\n'),
 });

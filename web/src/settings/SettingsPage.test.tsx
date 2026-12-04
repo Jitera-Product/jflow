@@ -15,6 +15,7 @@ const view: SettingsView = {
     teams: ['CORE'],
     engineers: ['mika@example.com', 'sam@example.com'],
     tdrFolder: 'Technical Design Record (TDR)',
+    teamRules: 'Team rules.md',
     flowAgentUrl: 'https://studio.jitera.app/p/core/chat?a=agent-1',
     updatedBy: 'sam@example.com',
     updatedAt: '2026-11-20T10:00:00.000Z',
@@ -138,6 +139,7 @@ test('save sends every field and leaves out blank secrets', async () => {
     teams: ['CORE'],
     engineers: ['mika@example.com', 'sam@example.com'],
     tdrFolder: 'TDRs',
+    teamRules: 'Team rules.md',
     flowAgentUrl: 'https://studio.jitera.app/p/ops/chat?a=agent-2',
   });
   expect(callsTo(f, 'POST', '/api/settings')[0]![1]).toMatchObject({ credentials: 'same-origin', headers: { 'content-type': 'application/json' } });

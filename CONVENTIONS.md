@@ -60,6 +60,7 @@ lines override the defaults:
 | --- | --- |
 | Jitera project for flow documents | Flow |
 | TDR folder | Technical Design Record (TDR) |
+| Team rules | none |
 | Model route | none |
 
 ## Finding the project
@@ -99,6 +100,21 @@ and labels:
 - `0-status.md` is updated by the tools. After a stage run, call `log_stage` instead of editing it.
   In the stage skills, "update `0-status.md`" means `log_stage` and "set the project label" means `set_stage`.
 - Name the project by its Linear project ID (like `P-CORE-396`), its slug or its Linear URL.
+
+## Team rules
+
+The team rules setting names one document in the Jitera project for flow documents, for example
+`Team rules.md`. It holds the rules the team adopted, mostly from postmortems: how to roll out,
+what to test against, what to rehearse. When the setting is set, `spec`, `tdr`, `plan` and `verify`
+read the document every run, without being asked:
+
+- `spec` and `tdr`: go through every rule. For each rule that applies, say in the matching section
+  how the design meets it. A rule the design does not meet becomes a flagged concern (spec) or an
+  open question (TDR).
+- `plan`: every rule that applies is covered by a piece of work or a proof-of-done item.
+- `verify`: every rule that applies gets a check row.
+
+A rule that does not apply to the project is skipped silently. When the setting is empty, skip this.
 
 ## When a TDR is needed
 

@@ -7,7 +7,7 @@ import type { LegacySettings, LiveSettings, Settings, SettingsStore, StoredRow, 
 
 const EMPTY: StoredValue = {
   docsUrl: '', docsToken: '', linearApiKey: '', githubToken: '', teams: [], engineers: [],
-  tdrFolder: '', flowAgentUrl: '', gateSecret: '', legacyChatsImported: false,
+  tdrFolder: '', teamRules: '', flowAgentUrl: '', gateSecret: '', legacyChatsImported: false,
 };
 
 export async function openSettings(
@@ -58,6 +58,7 @@ export async function openSettings(
       teams: r.value.teams,
       engineers: r.value.engineers,
       tdrFolder: r.value.tdrFolder,
+      teamRules: r.value.teamRules,
       flowAgentUrl: r.value.flowAgentUrl,
       gateSecret,
       legacyChatsImported: r.value.legacyChatsImported,
@@ -84,6 +85,7 @@ export async function openSettings(
         teams: input.teams,
         engineers,
         tdrFolder: input.tdrFolder ?? stored.tdrFolder,
+        teamRules: input.teamRules ?? stored.teamRules,
         flowAgentUrl: input.flowAgentUrl ?? stored.flowAgentUrl,
         gateSecret: stored.gateSecret,
         legacyChatsImported: stored.legacyChatsImported,

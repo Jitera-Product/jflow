@@ -26,6 +26,8 @@ Precondition: project label `flow:plan`, or the human says to go ahead.
    Every flagged concern in `2-spec.md` must have a Decision line. If one does not, stop
    and send the human back to the spec gate. Never plan around an undecided concern by
    assuming the current behavior stays.
+   Every team rule that applies (see "Team rules" in the conventions) is covered by a piece
+   or a proof-of-done item, for example a rollout step or a rehearsal on a copy of production.
    Settle every technical decision now. What cannot be settled goes under "Open technical
    questions" and is closed with the human before the gate. Build should not need to ask.
 3. Walk the human through the plan and adjust. Keep their edits in the file.

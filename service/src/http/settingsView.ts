@@ -9,6 +9,7 @@ export const settingsView = (email: string, s: Settings) => ({
     githubTokenSet: s.githubToken !== '',
     teams: s.teams,
     tdrFolder: s.tdrFolder,
+    teamRules: s.teamRules,
     flowAgentUrl: s.flowAgentUrl,
     engineers: s.engineers,
     updatedBy: s.updatedBy,

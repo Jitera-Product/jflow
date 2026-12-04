@@ -8,6 +8,7 @@ export type SettingsView = {
     teams: string[];
     engineers: string[];
     tdrFolder: string;
+    teamRules: string;
     flowAgentUrl: string;
     updatedBy: string | null;
     updatedAt: string | null;
@@ -19,6 +20,7 @@ export type SettingsInput = {
   teams: string[];
   engineers: string[];
   tdrFolder: string;
+  teamRules: string;
   flowAgentUrl: string;
   docsToken?: string;
   linearApiKey?: string;

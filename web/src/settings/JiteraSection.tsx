@@ -49,6 +49,7 @@ export function JiteraSection({ tokenSet, footer }: Props) {
         )}
       </div>
       {field('tdrFolder', 'TDR folder')}
+      {field('teamRules', 'Team rules', 'Path of a document in the flow docs project. Spec, TDR, plan and verify check every rule in it.')}
       {field('flowAgentUrl', 'Flow agent link', 'Open a chat with the Flow agent in Studio and paste its address.')}
       {footer}
     </SettingsSection>

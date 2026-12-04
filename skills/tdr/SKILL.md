@@ -23,7 +23,8 @@ Input: a Linear project or issue, from the arguments (`$ARGUMENTS`) or the user'
 4. Follow the template and use ADR / TDR best practice. Keep every section,
    write "none" where nothing applies. Options must be real alternatives, not straw men.
    Be concrete about cost, tenancy, security and how to undo. Put what you are unsure
-   about under Open questions.
+   about under Open questions. Check every team rule that applies (see "Team rules" in the
+   conventions). A rule the decision does not meet goes under Open questions.
 5. Put the TDR link on the TDR line in `2-spec.md` (read it first, change only that line).
 6. Update `0-status.md`: your stage row and one log line.
 7. Reply with the TDR link and the open questions. Never set the status to Accepted or

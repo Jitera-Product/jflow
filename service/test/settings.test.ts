@@ -100,7 +100,7 @@ describe('openSettings', () => {
     const s = await openSettings(store, KEY, { engineers: ['mika@x.com'], gateSecret: 'g'.repeat(32) }, now);
     expect(s.get()).toMatchObject({
       engineers: [ken], docsToken: 'tok-1', teams: ['CORE'], gateSecret: 'g'.repeat(32),
-      tdrFolder: '', flowAgentUrl: '', updatedBy: ken, legacyChatsImported: false,
+      tdrFolder: '', teamRules: '', flowAgentUrl: '', updatedBy: ken, legacyChatsImported: false,
     });
     expect(openSecret(KEY, store.row!.value.gateSecret)).toBe('g'.repeat(32));
     const fresh = memorySettingsStore();
